@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Honorarios Gestoría Pro</title>
+<script src="vendor/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:#0a0a0a;color:#e0e0e0;
+  min-height:100vh;display:flex;flex-direction:column;
+  color-scheme:dark;
+}
+
+/* TOP BAR */
+.topbar{
+  background:#111;border-bottom:1px solid #1e1e1e;
+  padding:0 1.25rem;height:48px;
+  display:flex;align-items:center;gap:1rem;
+  position:sticky;top:0;z-index:100;flex-shrink:0;
+}
+.app-title{font-size:13px;font-weight:600;color:#f0f0f0;letter-spacing:.02em;}
+.sep{width:1px;height:20px;background:#2a2a2a;}
+.tab-btn{font-size:12px;padding:5px 11px;border-radius:6px;border:none;background:transparent;color:#555;cursor:pointer;transition:all .15s;}
+.tab-btn.active{background:#1e1e1e;color:#f0f0f0;}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.xbtn{font-size:12px;font-weight:500;padding:6px 14px;border-radius:7px;cursor:pointer;border:none;transition:opacity .15s;}
+.xbtn:active{opacity:.7;}
+.xjpg{background:#f0f0f0;color:#111;}
+.xpdf{background:#1e3a5f;color:#a8c8f0;border:1px solid #2a4a70;}
+.xcopy{background:#1e4a2e;color:#5adf8a;border:1px solid #2a5a3a;}
+#xmsg{font-size:11px;color:#444;}
+
+/* LAYOUT */
+.workspace{display:flex;flex:1;height:calc(100vh - 48px);overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{
+  width:380px;background:#111;border-right:1px solid #1e1e1e;
+  overflow-y:auto;flex-shrink:0;
+}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:#222;border-radius:2px;}
+.tab-panel{display:none;padding:1.25rem;}
+.tab-panel.active{display:block;}
+
+.sec{margin-bottom:1.25rem;}
+.sec-title{
+  font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:#333;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #1a1a1a;
+}
+.field{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.field label{font-size:11px;color:#aaa;min-width:82px;flex-shrink:0;}
+.field input[type=text],.field input[type=number],.field select,.field input[type=color]{
+  flex:1;font-size:13px;color:#ffffff;background:#2a2a2a;
+  border:1px solid #4a4a4a;border-radius:5px;padding:7px 10px;outline:none;
+  color-scheme:dark;
+}
+.field input::placeholder{color:#888;font-style:italic;}
+.field select option{background:#2a2a2a;color:#fff;}
+.field input[type=color]{padding:2px 4px;height:28px;cursor:pointer;}
+.field input:focus,.field select:focus{border-color:#6a6a6a;background:#333;}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.toggle-label{font-size:12px;color:#999;}
+.tog{width:34px;height:19px;background:#222;border-radius:10px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+.tog.on{background:#1e4a2e;}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#444;transition:all .2s;}
+.tog.on::after{left:17px;background:#4adf7a;}
+
+.sbtn{
+  width:100%;padding:7px;font-size:12px;font-weight:500;border-radius:6px;
+  cursor:pointer;border:1px solid #222;background:transparent;color:#666;
+  margin-top:5px;transition:all .15s;
+}
+.sbtn:hover{border-color:#333;color:#aaa;}
+.sbtn.primary{background:#1e3a1e;color:#4adf7a;border-color:#2a5a2a;}
+
+.range-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.range-row label{font-size:11px;color:#888;min-width:60px;}
+.range-row input[type=range]{flex:1;accent-color:#4a8a6a;}
+.range-val{font-size:11px;color:#aaa;min-width:32px;text-align:right;}
+
+.venc-chip{
+  font-size:10px;padding:4px 8px;border-radius:12px;
+  background:#1c1c1c;color:#999;border:1px solid #2a2a2a;
+  cursor:pointer;transition:all .15s;
+}
+.venc-chip:hover{border-color:#4a4a4a;color:#ddd;}
+
+/* SERVICES LIST */
+.svc-filter-chip{
+  font-size:11px;font-weight:500;padding:4px 10px;border-radius:14px;
+  background:#1c1c1c;color:#999;border:1px solid #2a2a2a;
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.svc-filter-chip:hover{border-color:#4a4a4a;color:#ddd;}
+.svc-filter-chip.active{background:#1e3a4a;color:#5ad0ff;border-color:#2a5a7a;}
+.svc-filter-chip.active-sel{background:#1e3a1e;color:#4adf7a;border-color:#2a5a2a;}
+
+.disc-preset{
+  font-size:11px;font-weight:500;padding:6px 10px;border-radius:6px;
+  background:#1c1c1c;color:#bbb;border:1px solid #333;
+  cursor:pointer;transition:all .15s;
+}
+.disc-preset:hover{background:#252525;border-color:#4a4a4a;color:#fff;}
+.disc-preset:active{transform:scale(0.97);}
+
+.svc-list{display:flex;flex-direction:column;gap:5px;}
+.svc-item{
+  display:flex;align-items:center;gap:8px;
+  background:#242424;border:1px solid #3a3a3a;border-radius:6px;
+  padding:8px 10px;
+}
+.svc-item input[type=checkbox]{accent-color:#4adf7a;width:15px;height:15px;flex-shrink:0;cursor:pointer;}
+.svc-name{flex:1;font-size:12px;color:#e8e8e8;line-height:1.35;word-break:break-word;cursor:pointer;user-select:none;}
+.svc-item:hover{border-color:#4a4a4a;background:#2a2a2a;}
+.svc-qty{
+  font-size:12px;color:#ffffff;background:#1e1e1e;border:1px solid #3a3a3a;
+  border-radius:4px;padding:5px 4px;width:38px;text-align:center;outline:none;
+  color-scheme:dark;flex-shrink:0;-moz-appearance:textfield;
+}
+.svc-qty::-webkit-outer-spin-button,.svc-qty::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.svc-qty:focus{border-color:#6a6a6a;}
+.svc-price{
+  font-size:13px;color:#ffffff;background:#2a2a2a;border:1px solid #4a4a4a;
+  border-radius:4px;padding:5px 8px;width:68px;text-align:right;outline:none;font-weight:500;
+  color-scheme:dark;flex-shrink:0;-moz-appearance:textfield;
+}
+.svc-price::-webkit-outer-spin-button,.svc-price::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.svc-price:focus{border-color:#6a6a6a;background:#333;}
+.svc-del{background:transparent;border:none;color:#888;cursor:pointer;font-size:16px;padding:0 2px;line-height:1;flex-shrink:0;}
+.svc-del:hover{color:#e04040;}
+
+.add-svc{
+  display:flex;gap:6px;margin-top:6px;
+}
+.add-svc input{
+  flex:1;font-size:13px;color:#ffffff;background:#2a2a2a;
+  border:1px solid #4a4a4a;border-radius:5px;padding:7px 10px;outline:none;
+  color-scheme:dark;
+}
+.add-svc input::placeholder{color:#888;font-style:italic;}
+.add-svc input:focus{border-color:#6a6a6a;background:#333;}
+.add-svc button{
+  font-size:12px;padding:7px 12px;border-radius:5px;border:1px solid #2a5a2a;
+  background:#1e3a1e;color:#4adf7a;cursor:pointer;white-space:nowrap;
+}
+
+/* PREVIEW */
+.preview-area{
+  flex:1;overflow-y:auto;display:flex;
+  align-items:flex-start;justify-content:center;
+  padding:2.5rem;background:#0d0d0d;
+}
+
+/* CARD */
+.card{
+  background:#fff;border-radius:16px;overflow:hidden;
+  width:440px;border:1px solid #e0dbd3;
+}
+.ch{padding:1.6rem 1.5rem 1.4rem;text-align:center;}
+.ch-doctype{font-size:27px;font-weight:700;color:#fff;letter-spacing:-0.01em;line-height:1.1;}
+.ch-sub{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.45);margin-top:5px;}
+.ch-refline{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px;}
+.ch-refchip{font-family:'Courier New',monospace;font-size:14px;font-weight:700;color:#fff;letter-spacing:.03em;}
+.ch-reflabel{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);}
+.ch-date{font-size:12px;color:rgba(255,255,255,.55);}
+.ch-divider{width:32px;height:1px;background:rgba(255,255,255,.25);}
+
+.cb{padding:1.5rem;}
+
+.to-box{
+  background:#f8f6f2;border:1px solid #e8e3da;border-radius:10px;
+  padding:.9rem 1.1rem;margin-bottom:1.25rem;
+}
+.to-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#a09890;margin-bottom:5px;}
+.to-name{font-size:16px;font-weight:600;color:#1a1814;line-height:1.2;}
+.to-dni{font-family:'Courier New',monospace;font-size:13px;font-weight:700;color:#7a746c;letter-spacing:.04em;margin-top:4px;}
+
+.items-table{width:100%;border-collapse:collapse;margin-bottom:1rem;}
+.items-table thead tr{border-bottom:1px solid #e8e3da;}
+.items-table th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#a09890;padding:0 0 6px;text-align:left;}
+.items-table th:last-child{text-align:right;}
+.items-table tbody tr{border-bottom:1px solid #f0ece6;}
+.items-table td{padding:8px 0;font-size:13px;color:#2a2420;vertical-align:top;word-spacing:0.5px;}
+.items-table td:last-child{text-align:right;font-weight:500;white-space:nowrap;}
+.items-table td.desc{color:#7a746c;font-size:11px;padding-top:1px;}
+.items-table .empty-row td{color:#c0bab0;font-style:italic;font-size:12px;padding:12px 0;}
+
+.totals{border-top:1px solid #e0dbd3;padding-top:.875rem;margin-bottom:1rem;}
+.total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.total-label{font-size:12px;color:#9a9488;}
+.total-val{font-size:12px;color:#3a3430;}
+.total-row.grand .total-label{font-size:14px;font-weight:600;color:#1a1814;}
+.total-row.grand .total-val{font-size:18px;font-weight:600;color:#1a1814;}
+
+.payment-box{
+  background:#f0f4ff;border:1px solid #c5d0f5;border-radius:8px;
+  padding:.75rem 1rem;margin-bottom:.875rem;
+}
+.pb-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#4060c0;margin-bottom:4px;}
+.pb-iban{font-family:'Courier New',monospace;font-size:13px;color:#1a2a80;font-weight:500;}
+.pb-note{font-size:11px;color:#4060c0;margin-top:3px;word-spacing:0.5px;line-height:1.5;}
+
+.validity-box{
+  background:#fffbef;border:1px solid #f0dc90;border-radius:8px;
+  padding:.7rem 1rem;display:flex;align-items:center;gap:8px;margin-bottom:.875rem;
+}
+.vdot{width:8px;height:8px;border-radius:50%;background:#f5a623;flex-shrink:0;}
+.vtxt{font-size:12px;font-weight:500;color:#7a5000;}
+
+.card-footer{
+  padding:.85rem 1.5rem;font-size:11px;text-align:center;line-height:1.6;
+  color:rgba(255,255,255,.5);border-top:1px solid rgba(255,255,255,.1);
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="app-title">Honorarios · Gestoría Pro</span>
+  <div class="sep"></div>
+  <button class="tab-btn active" onclick="switchTab('cliente',this)">Cliente</button>
+  <button class="tab-btn" onclick="switchTab('servicios',this)">Servicios</button>
+  <button class="tab-btn" onclick="switchTab('documento',this)">Documento</button>
+  <button class="tab-btn" onclick="switchTab('diseno',this)">Diseño</button>
+  <button class="tab-btn" onclick="switchTab('asesoria',this)">Gestoría</button>
+  <div class="topbar-right">
+    <span id="xmsg"></span>
+    <button class="xbtn xcopy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
+    <button class="xbtn xjpg" onclick="exportJpg()">Guardar JPG</button>
+    <button class="xbtn xpdf" onclick="exportPdf()">Guardar PDF</button>
+  </div>
+</div>
+
+<div class="workspace">
+<div class="sidebar">
+
+<!-- TAB CLIENTE -->
+<div class="tab-panel active" id="tab-cliente">
+  <div class="sec">
+    <p class="sec-title">Datos del cliente</p>
+    <div class="field"><label>Nombre</label><input type="text" id="cl-nombre" placeholder="Nombre y apellidos" oninput="render()"></div>
+    <div class="field"><label>DNI / CIF</label><input type="text" id="cl-dni" placeholder="00000000X" oninput="render()"></div>
+    <div class="field"><label>Dirección</label><input type="text" id="cl-dir" placeholder="Calle, número, ciudad" oninput="render()"></div>
+  </div>
+  <div class="sec">
+    <p class="sec-title">Pago</p>
+    <div class="field"><label>IBAN cobro</label><input type="text" id="cl-iban" placeholder="ES00 0000 0000 0000" oninput="render()"></div>
+    <div class="field"><label>Cargo / fecha</label><input type="text" id="cl-venc" placeholder="Ej: Primera quincena de junio" value="Al recibir" oninput="render()"></div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 0 92px;">
+      <button class="venc-chip" onclick="setVenc('Al recibir')">Al recibir</button>
+      <button class="venc-chip" onclick="setVenc('Primera quincena de junio')">1ª quincena junio</button>
+      <button class="venc-chip" onclick="setVenc('A final de mes')">Fin de mes</button>
+      <button class="venc-chip" onclick="setVenc('Domiciliado')">Domiciliado</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB SERVICIOS -->
+<div class="tab-panel" id="tab-servicios">
+
+  <div class="sec">
+    <p class="sec-title">Catálogo de servicios</p>
+
+    <input type="text" id="svc-search" placeholder="🔍 Buscar servicio..." oninput="buildSvcList()"
+      style="width:100%;font-size:13px;color:#fff;background:#2a2a2a;border:1px solid #4a4a4a;border-radius:6px;padding:8px 10px;outline:none;margin-bottom:8px;color-scheme:dark;">
+
+    <div id="svc-filters" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;"></div>
+
+    <div id="svc-counter" style="font-size:11px;color:#666;margin-bottom:6px;"></div>
+
+    <div class="svc-list" id="svc-list"></div>
+  </div>
+
+  <div class="sec">
+    <p class="sec-title">Añadir servicio personalizado</p>
+    <div class="add-svc">
+      <input type="text" id="new-svc-name" placeholder="Nombre del servicio">
+      <input type="number" id="new-svc-price" placeholder="€" style="width:64px;flex:none;">
+      <button onclick="addCustomSvc()">+ Añadir</button>
+    </div>
+    <button onclick="resetCatalogue()" style="width:100%;font-size:12px;font-weight:500;color:#ffcf6a;background:#3a3020;border:1px solid #6a5a30;border-radius:6px;padding:9px;cursor:pointer;margin-top:12px;">↺ Restaurar catálogo por defecto</button>
+  </div>
+
+  <div class="sec">
+    <p class="sec-title">IVA</p>
+    <div class="field"><label>Tipo IVA</label>
+      <select id="iva-tipo" onchange="render()">
+        <option value="0">Sin IVA (informativo)</option>
+        <option value="21">21 % (general)</option>
+        <option value="10">10 %</option>
+        <option value="4">4 %</option>
+      </select>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">Mostrar desglose IVA</span>
+      <button class="tog on" id="tog-iva" onclick="toggleTog('iva')"></button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <p class="sec-title">Descuento</p>
+    <div style="display:flex;gap:5px;margin-bottom:10px;">
+      <button class="disc-preset" onclick="setDiscount(25)">1.er año · 25%</button>
+      <button class="disc-preset" onclick="setDiscount(15)">2.º año · 15%</button>
+      <button class="disc-preset" onclick="setDiscount(0)">Limpiar</button>
+    </div>
+    <div class="field"><label>Descuento %</label><input type="number" id="desc-pct" value="0" min="0" max="100" step="1" oninput="render()"></div>
+  </div>
+
+</div>
+
+<!-- TAB DOCUMENTO -->
+<div class="tab-panel" id="tab-documento">
+  <div class="sec">
+    <p class="sec-title">Tipo de documento</p>
+    <div class="field"><label>Tipo</label>
+      <select id="doc-tipo" onchange="render()">
+        <option value="nota">Nota de cargo</option>
+        <option value="presupuesto">Presupuesto</option>
+        <option value="factura">Factura</option>
+        <option value="proforma">Factura proforma</option>
+      </select>
+    </div>
+    <div class="field"><label>Número</label><input type="text" id="doc-num" placeholder="2026/0001" oninput="render()"></div>
+    <button onclick="generarNumero()" style="font-size:11px;color:#5ad0ff;background:transparent;border:1px solid #2a5a7a;border-radius:5px;padding:5px 10px;cursor:pointer;margin:2px 0 6px 90px;">🎲 Generar nº automático</button>
+    <div class="field"><label>Fecha</label><input type="text" id="doc-fecha" oninput="render()"></div>
+  </div>
+  <div class="sec">
+    <p class="sec-title">Opciones</p>
+    <div class="toggle-row">
+      <span class="toggle-label">Mostrar validez (presupuesto)</span>
+      <button class="tog on" id="tog-validez" onclick="toggleTog('validez')"></button>
+    </div>
+    <div class="field"><label>Validez</label>
+      <select id="doc-validez" onchange="render()">
+        <option>15 días</option>
+        <option>30 días</option>
+        <option>60 días</option>
+      </select>
+    </div>
+    <div class="toggle-row" style="margin-top:6px;">
+      <span class="toggle-label">Mostrar IBAN en documento</span>
+      <button class="tog on" id="tog-iban" onclick="toggleTog('iban')"></button>
+    </div>
+    <div class="field" style="margin-top:6px;"><label>Nota final</label>
+      <textarea id="doc-nota" placeholder="Gracias por confiar en nosotros…" oninput="render()"
+        style="flex:1;font-size:13px;color:#ffffff;background:#2a2a2a;border:1px solid #4a4a4a;border-radius:5px;padding:7px 10px;outline:none;resize:vertical;min-height:48px;font-family:inherit;color-scheme:dark;"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- TAB DISEÑO -->
+<div class="tab-panel" id="tab-diseno">
+  <div class="sec">
+    <p class="sec-title">Color cabecera y pie</p>
+    <div class="field"><label>Estilo</label>
+      <select id="doc-color" onchange="render()">
+        <option value="#1a1a2e">Noche</option>
+        <option value="#0f3460">Azul marino</option>
+        <option value="#1b4332">Verde oscuro</option>
+        <option value="#3d0000">Granate</option>
+        <option value="#2d2d2d">Antracita</option>
+        <option value="custom">Personalizado…</option>
+      </select>
+    </div>
+    <div class="field" id="doc-color-custom-row" style="display:none;">
+      <label>Color hex</label><input type="color" id="doc-color-custom" value="#1a1a2e" oninput="render()">
+    </div>
+  </div>
+
+  <div class="sec">
+    <p class="sec-title">Tipografía</p>
+    <div class="field"><label>Fuente</label>
+      <select id="d-font" onchange="render()">
+        <option value="'Segoe UI',system-ui,sans-serif">Segoe UI (sistema)</option>
+        <option value="Georgia,serif">Georgia (serif)</option>
+        <option value="'Times New Roman',serif">Times New Roman</option>
+        <option value="Arial,sans-serif">Arial</option>
+        <option value="Verdana,sans-serif">Verdana</option>
+        <option value="Tahoma,sans-serif">Tahoma</option>
+        <option value="'Courier New',monospace">Courier New (mono)</option>
+      </select>
+    </div>
+    <div class="range-row">
+      <label>Título</label>
+      <input type="range" id="d-size-title" min="18" max="36" value="27" oninput="render()">
+      <span class="range-val" id="dv-size-title">27px</span>
+    </div>
+    <div class="range-row">
+      <label>Total</label>
+      <input type="range" id="d-size-total" min="14" max="28" value="18" oninput="render()">
+      <span class="range-val" id="dv-size-total">18px</span>
+    </div>
+    <div class="range-row">
+      <label>Cuerpo</label>
+      <input type="range" id="d-size-body" min="11" max="16" value="13" oninput="render()">
+      <span class="range-val" id="dv-size-body">13px</span>
+    </div>
+    <button onclick="resetSizes()" style="font-size:11px;color:#888;background:transparent;border:none;cursor:pointer;margin-top:2px;">↺ Restaurar tamaños</button>
+  </div>
+
+  <div class="sec">
+    <p class="sec-title">Colores de texto</p>
+    <div class="field"><label>Destinatario</label><input type="color" id="dc-cliente" value="#1a1814" oninput="render()"></div>
+    <div class="field"><label>Conceptos</label><input type="color" id="dc-concepto" value="#2a2420" oninput="render()"></div>
+    <div class="field"><label>Total</label><input type="color" id="dc-total" value="#1a1814" oninput="render()"></div>
+    <button onclick="resetColores()" style="font-size:11px;color:#888;background:transparent;border:none;cursor:pointer;margin-top:2px;">↺ Restaurar colores</button>
+  </div>
+
+  <div class="sec">
+    <p class="sec-title">Textos personalizables</p>
+    <div class="field"><label>Subtítulo</label><input type="text" id="d-subtitulo" value="Asesoría Fiscal & Contable" oninput="render()"></div>
+    <div class="field"><label>Etiq. destino</label><input type="text" id="d-lbl-destino" value="Destinatario" oninput="render()"></div>
+    <div class="field"><label>Etiq. concepto</label><input type="text" id="d-lbl-concepto" value="Concepto" oninput="render()"></div>
+    <div class="field"><label>Etiq. importe</label><input type="text" id="d-lbl-importe" value="Importe" oninput="render()"></div>
+  </div>
+</div>
+
+<!-- TAB GESTORÍA -->
+<div class="tab-panel" id="tab-asesoria">
+  <div class="sec">
+    <p class="sec-title">Datos de la gestoría</p>
+    <div class="field"><label>Nombre</label><input type="text" id="a-nombre" placeholder="Tu Gestoría S.L." oninput="render()"></div>
+    <div class="field"><label>NIF</label><input type="text" id="a-nif" placeholder="B00000000" oninput="render()"></div>
+    <div class="field"><label>Dirección</label><input type="text" id="a-dir" placeholder="Calle, número, ciudad" oninput="render()"></div>
+    <div class="field"><label>Teléfono</label><input type="text" id="a-tel" placeholder="000 000 000" oninput="render()"></div>
+    <div class="field"><label>Email</label><input type="text" id="a-email" placeholder="info@gestoria.es" oninput="render()"></div>
+    <div class="field"><label>Web</label><input type="text" id="a-web" placeholder="www.gestoria.es" oninput="render()"></div>
+  </div>
+  <button class="sbtn primary" onclick="saveAsesoria()">Guardar como mis datos por defecto</button>
+  <p id="save-msg" style="font-size:11px;color:#3a5a3a;text-align:center;margin-top:6px;display:none;">Guardado ✓</p>
+</div>
+
+</div><!-- end sidebar -->
+
+<!-- PREVIEW -->
+<div class="preview-area">
+  <div class="card" id="preview-card"></div>
+</div>
+</div>
+
+<script>
+// ── DEFAULT SERVICES CATALOGUE ──
+var CATALOGUE = [
+  // IRPF / RENTA — campaña anual
+  {cat:'IRPF / Renta', name:'Declaración de la Renta (individual)', price:60, checked:false},
+  {cat:'IRPF / Renta', name:'Declaración de la Renta (conjunta)', price:100, checked:false},
+  {cat:'IRPF / Renta', name:'Declaración de la Renta con varios pagadores', price:90, checked:false},
+  {cat:'IRPF / Renta', name:'Declaración de la Renta con alquileres', price:120, checked:false},
+  {cat:'IRPF / Renta', name:'Declaración de la Renta con actividad económica', price:150, checked:false},
+  {cat:'IRPF / Renta', name:'Declaración de la Renta con ganancias patrimoniales', price:140, checked:false},
+  {cat:'IRPF / Renta', name:'Revisión de borrador y datos fiscales', price:40, checked:false},
+  {cat:'IRPF / Renta', name:'Declaración complementaria o rectificativa', price:80, checked:false},
+  {cat:'IRPF / Renta', name:'Impuesto sobre el Patrimonio (modelo 714)', price:90, checked:false},
+  {cat:'IRPF / Renta', name:'Asesoramiento y planificación fiscal', price:120, checked:false},
+
+  // OBLIGACIONES PERIÓDICAS — autónomos y profesionales
+  {cat:'Obligaciones periódicas', name:'Autoliquidación trimestral de IVA (modelo 303)', price:45, checked:false},
+  {cat:'Obligaciones periódicas', name:'Pago fraccionado de IRPF (modelo 130)', price:35, checked:false},
+  {cat:'Obligaciones periódicas', name:'Retenciones de trabajadores y profesionales (modelo 111)', price:35, checked:false},
+  {cat:'Obligaciones periódicas', name:'Retenciones de alquileres (modelo 115)', price:35, checked:false},
+  {cat:'Obligaciones periódicas', name:'Operaciones intracomunitarias (modelo 349)', price:40, checked:false},
+  {cat:'Obligaciones periódicas', name:'Resumen anual de IVA (modelo 390)', price:55, checked:false},
+  {cat:'Obligaciones periódicas', name:'Resumen anual de retenciones (modelo 190)', price:55, checked:false},
+  {cat:'Obligaciones periódicas', name:'Operaciones con terceros (modelo 347)', price:45, checked:false},
+
+  // CONTABILIDAD Y GESTIÓN
+  {cat:'Contabilidad y gestión', name:'Contabilidad mensual (volumen reducido)', price:60, checked:false},
+  {cat:'Contabilidad y gestión', name:'Contabilidad mensual (volumen medio)', price:90, checked:false},
+  {cat:'Contabilidad y gestión', name:'Contabilidad mensual (volumen alto)', price:140, checked:false},
+  {cat:'Contabilidad y gestión', name:'Libros registro de IVA', price:50, checked:false},
+  {cat:'Contabilidad y gestión', name:'Cuota de asesoramiento mensual', price:50, checked:false},
+  {cat:'Contabilidad y gestión', name:'Consultoría fiscal por hora', price:80, checked:false},
+
+  // ALTAS, BAJAS Y CENSOS
+  {cat:'Altas y censos', name:'Alta de autónomo', price:90, checked:false},
+  {cat:'Altas y censos', name:'Baja de autónomo', price:50, checked:false},
+  {cat:'Altas y censos', name:'Modificación de datos censales (modelo 036/037)', price:40, checked:false},
+  {cat:'Altas y censos', name:'Tramitación de certificado digital', price:30, checked:false},
+
+  // PROCEDIMIENTOS CON LA AEAT
+  {cat:'Procedimientos AEAT', name:'Atención a requerimiento de la Administración', price:70, checked:false},
+  {cat:'Procedimientos AEAT', name:'Solicitud de aplazamiento o fraccionamiento', price:70, checked:false},
+  {cat:'Procedimientos AEAT', name:'Recurso de reposición o reclamación', price:150, checked:false},
+  {cat:'Procedimientos AEAT', name:'Representación en comprobación o inspección', price:200, checked:false},
+  {cat:'Procedimientos AEAT', name:'Informe pericial o valoración fiscal', price:180, checked:false},
+];
+
+var services = CATALOGUE.map(function(s,i){
+  return {id:i, cat:s.cat, name:s.name, price:s.price, qty:1, checked:s.checked, custom:false};
+});
+
+var togsState = {iva:true, validez:true, iban:true};
+
+function toggleTog(key){
+  togsState[key] = !togsState[key];
+  document.getElementById('tog-'+key).classList.toggle('on', togsState[key]);
+  saveSettings();
+  render();
+}
+
+// ── FILTROS / CAMPAÑAS ──
+// Cada filtro define qué nombres de servicio mostrar (búsqueda en el nombre, case-insensitive)
+var FILTERS = [
+  {id:'todos',  label:'Todos',            type:'cat', match:null},
+  {id:'sel',    label:'⭐ Seleccionados',  type:'sel'},
+  {id:'irpf',   label:'IRPF / Renta',     type:'cat', match:'IRPF / Renta'},
+  {id:'period', label:'Obligaciones periódicas', type:'cat', match:'Obligaciones periódicas'},
+  {id:'trim',   label:'Trimestrales',     type:'name', match:['303','130','111','115','349']},
+  {id:'anual',  label:'Resúmenes anuales', type:'name', match:['390','190','347','recapitulativa']},
+  {id:'conta',  label:'Contabilidad',     type:'cat', match:'Contabilidad y gestión'},
+  {id:'altas',  label:'Altas y censos',   type:'cat', match:'Altas y censos'},
+  {id:'aeat',   label:'Procedimientos AEAT', type:'cat', match:'Procedimientos AEAT'},
+  {id:'pers',   label:'Personalizados',   type:'cat', match:'Personalizado'},
+];
+var activeFilter = 'todos';
+
+function setFilter(id){
+  activeFilter = id;
+  buildSvcList();
+}
+
+function setDiscount(pct){
+  document.getElementById('desc-pct').value = pct;
+  render();
+}
+
+function resetCatalogue(){
+  if(!confirm('Restaurar el catálogo de servicios al orden y precios por defecto?\n\nSe perderán tus precios editados y servicios personalizados.')) return;
+  services = CATALOGUE.map(function(s,i){
+    return {id:i, cat:s.cat, name:s.name, price:s.price, qty:1, checked:false, custom:false};
+  });
+  saveSettings();
+  buildSvcList();
+  render();
+}
+
+function passesFilter(s){
+  var f = FILTERS.find(function(x){return x.id===activeFilter;});
+  if(!f || f.id==='todos') return true;
+  if(f.type==='sel') return s.checked;
+  if(f.type==='cat') return s.cat === f.match;
+  if(f.type==='name'){
+    var n = s.name.toLowerCase();
+    return f.match.some(function(kw){ return n.indexOf(kw)!==-1; });
+  }
+  return true;
+}
+
+function buildFilterChips(){
+  var html = FILTERS.map(function(f){
+    var cls = 'svc-filter-chip';
+    if(f.id===activeFilter){
+      cls += f.id==='sel' ? ' active-sel' : ' active';
+    }
+    return '<button class="'+cls+'" onclick="setFilter(\''+f.id+'\')">'+f.label+'</button>';
+  }).join('');
+  document.getElementById('svc-filters').innerHTML = html;
+}
+
+// ── BUILD SERVICES LIST UI ──
+function buildSvcList(){
+  buildFilterChips();
+  var search = (document.getElementById('svc-search')||{}).value || '';
+  search = search.trim().toLowerCase();
+
+  var filtered = services.filter(function(s){
+    if(!passesFilter(s)) return false;
+    if(search && s.name.toLowerCase().indexOf(search)===-1) return false;
+    return true;
+  });
+
+  // Counter
+  var totalSel = services.filter(function(s){return s.checked;}).length;
+  var counter = document.getElementById('svc-counter');
+  if(counter){
+    counter.innerHTML = 'Mostrando <strong style="color:#aaa;">'+filtered.length+'</strong> de '+services.length+
+      ' servicios · <strong style="color:#4adf7a;">'+totalSel+'</strong> seleccionados';
+  }
+
+  var cats = {};
+  filtered.forEach(function(s){
+    if(!cats[s.cat]) cats[s.cat] = [];
+    cats[s.cat].push(s);
+  });
+
+  var html = '';
+  if(filtered.length===0){
+    html = '<p style="font-size:12px;color:#555;text-align:center;padding:20px 0;font-style:italic;">Ningún servicio coincide con el filtro o la búsqueda.</p>';
+  } else {
+    Object.keys(cats).forEach(function(cat){
+      html += '<p style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5a5a5a;margin:12px 0 6px;">' + cat + '</p>';
+      // Header row
+      html += '<div style="display:flex;gap:8px;padding:0 10px 2px;font-size:9px;color:#444;font-weight:600;letter-spacing:.08em;text-transform:uppercase;">'+
+        '<span style="width:15px;flex-shrink:0;"></span>'+
+        '<span style="flex:1;">Servicio</span>'+
+        '<span style="width:38px;text-align:center;flex-shrink:0;">Cant.</span>'+
+        '<span style="width:68px;text-align:right;flex-shrink:0;">Precio €</span>'+
+      '</div>';
+      cats[cat].forEach(function(s){
+        var qty = s.qty || 1;
+        html +=
+          '<div class="svc-item" id="svcrow-'+s.id+'">'+
+            '<input type="checkbox" id="svc-chk-'+s.id+'"'+(s.checked?' checked':'')+' onchange="svcToggle('+s.id+')">'+
+            '<span class="svc-name" onclick="toggleSvcFromName('+s.id+')">'+s.name+'</span>'+
+            '<input type="number" class="svc-qty" id="svc-qty-'+s.id+'" value="'+qty+'" min="1" step="1" oninput="svcQty('+s.id+',this.value)">'+
+            '<input type="number" class="svc-price" id="svc-price-'+s.id+'" value="'+s.price+'" step="0.01" oninput="svcPrice('+s.id+',this.value)">'+
+            (s.custom ? '<button class="svc-del" onclick="svcDel('+s.id+')">×</button>' : '')+
+          '</div>';
+      });
+    });
+  }
+  document.getElementById('svc-list').innerHTML = html;
+}
+
+function toggleSvcFromName(id){
+  var chk = document.getElementById('svc-chk-'+id);
+  chk.checked = !chk.checked;
+  svcToggle(id);
+}
+function svcToggle(id){
+  var s = services.find(function(x){return x.id===id;});
+  s.checked = document.getElementById('svc-chk-'+id).checked;
+  saveSettings();
+  // Si estamos en filtro "seleccionados" o queremos actualizar el contador,
+  // reconstruimos la lista
+  if(activeFilter === 'sel'){
+    buildSvcList();
+  } else {
+    // solo actualizar contador
+    var totalSel = services.filter(function(x){return x.checked;}).length;
+    var filtered = services.filter(passesFilter).filter(function(s){
+      var search = (document.getElementById('svc-search')||{}).value || '';
+      search = search.trim().toLowerCase();
+      return !search || s.name.toLowerCase().indexOf(search)!==-1;
+    });
+    var counter = document.getElementById('svc-counter');
+    if(counter){
+      counter.innerHTML = 'Mostrando <strong style="color:#aaa;">'+filtered.length+'</strong> de '+services.length+
+        ' servicios · <strong style="color:#4adf7a;">'+totalSel+'</strong> seleccionados';
+    }
+  }
+  render();
+}
+function svcQty(id, val){
+  var s = services.find(function(x){return x.id===id;});
+  s.qty = Math.max(1, parseInt(val)||1);
+  saveSettings();
+  render();
+}
+function svcPrice(id, val){
+  var s = services.find(function(x){return x.id===id;});
+  s.price = parseFloat(val)||0;
+  saveSettings();
+  render();
+}
+function svcDel(id){
+  services = services.filter(function(x){return x.id!==id;});
+  saveSettings();
+  buildSvcList();
+  render();
+}
+function addCustomSvc(){
+  var name = document.getElementById('new-svc-name').value.trim();
+  var price = parseFloat(document.getElementById('new-svc-price').value)||0;
+  if(!name) return;
+  var newId = Date.now();
+  services.push({id:newId, cat:'Personalizado', name:name, price:price, qty:1, checked:true, custom:true});
+  document.getElementById('new-svc-name').value='';
+  document.getElementById('new-svc-price').value='';
+  saveSettings();
+  buildSvcList();
+  render();
+}
+
+// ── UTILS ──
+function gv(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
+function gc(id){ var el=document.getElementById(id); return el?el.value:''; }
+function fmtE(n){
+  var v=parseFloat(n);
+  if(isNaN(v)) return '—';
+  return v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+}
+function fmtIban(s){
+  if(!s||!s.trim()) return null;
+  return s.replace(/[^A-Z0-9]/gi,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();
+}
+function getHdrColor(){
+  var v = gv('doc-color');
+  return v==='custom' ? gc('doc-color-custom') : v;
+}
+function docLabel(tipo){
+  return {presupuesto:'Presupuesto',factura:'Factura',nota:'Nota de cargo',proforma:'Factura Proforma'}[tipo]||'Presupuesto';
+}
+
+// ── RENDER ──
+function render(){
+  // color custom row
+  document.getElementById('doc-color-custom-row').style.display = gv('doc-color')==='custom' ? '' : 'none';
+
+  var hdr = getHdrColor();
+  var tipo = gv('doc-tipo');
+  var label = docLabel(tipo);
+  var num = gv('doc-num') || '—';
+  var fecha = gv('doc-fecha') || hoy();
+
+  // ── Diseño personalizable ──
+  var font = gv('d-font') || "'Segoe UI',system-ui,sans-serif";
+  var szTitle = (document.getElementById('d-size-title')||{value:27}).value + 'px';
+  var szTotal = (document.getElementById('d-size-total')||{value:18}).value + 'px';
+  var szBody  = (document.getElementById('d-size-body')||{value:13}).value + 'px';
+  var cCliente  = gc('dc-cliente') || '#1a1814';
+  var cConcepto = gc('dc-concepto') || '#2a2420';
+  var cTotal    = gc('dc-total') || '#1a1814';
+  var txtSubtitulo = gv('d-subtitulo') || 'Asesoría Fiscal &amp; Contable';
+  var lblDestino  = gv('d-lbl-destino') || 'Destinatario';
+  var lblConcepto = gv('d-lbl-concepto') || 'Concepto';
+  var lblImporte  = gv('d-lbl-importe') || 'Importe';
+  // actualizar etiquetas de los sliders
+  ['d-size-title','d-size-total','d-size-body'].forEach(function(id){
+    var el=document.getElementById(id);
+    var lbl=document.getElementById('dv-'+id.replace('d-',''));
+    if(el&&lbl) lbl.textContent=el.value+'px';
+  });
+
+  var clNombre = gv('cl-nombre');
+  var clDni = gv('cl-dni');
+  var clDir = gv('cl-dir');
+  var venc = gv('cl-venc');
+  var iban = fmtIban(gv('cl-iban'));
+
+  var ivaPct = parseInt(gv('iva-tipo'));
+  if(isNaN(ivaPct)) ivaPct = 0;
+  var descPct = Math.min(100,Math.max(0,parseFloat(gv('desc-pct'))||0));
+
+  var aNombre = gv('a-nombre');
+  var aNif = gv('a-nif');
+  var aDir = gv('a-dir');
+  var aTel = gv('a-tel');
+  var aEmail = gv('a-email');
+  var aWeb = gv('a-web');
+
+  var docNota = gv('doc-nota');
+  var docValidez = gv('doc-validez');
+
+  // Selected services
+  var selected = services.filter(function(s){return s.checked;});
+  var subtotal = Math.round(selected.reduce(function(acc,s){
+    var q = s.qty || 1;
+    return acc + (s.price * q);
+  },0)*100)/100;
+  var descAmt = Math.round(subtotal * descPct) / 100;
+  var base = Math.round((subtotal - descAmt)*100)/100;
+  var ivaAmt = ivaPct>0 ? Math.round(base*ivaPct)/100 : 0;
+  var total = Math.round((base + ivaAmt)*100)/100;
+
+  // Header — datos de la gestoría (emisor)
+  var fromLines = [];
+  if(aNombre) fromLines.push('<p class="ch-fromname">'+aNombre+'</p>');
+  else fromLines.push('<p class="ch-fromname" style="color:rgba(255,255,255,.3);font-style:italic;">Nombre gestoría</p>');
+  var fromSmall = [];
+  if(aNif) fromSmall.push('NIF '+aNif);
+  if(aDir) fromSmall.push(aDir);
+  if(aTel) fromSmall.push(aTel);
+  if(aEmail) fromSmall.push(aEmail);
+  if(aWeb) fromSmall.push(aWeb);
+  if(fromSmall.length) fromLines.push('<small>'+fromSmall.join(' · ')+'</small>');
+
+  // Items rows
+  var rowsHtml = '';
+  if(selected.length===0){
+    rowsHtml = '<tr class="empty-row"><td colspan="2">Selecciona servicios en la pestaña "Servicios"</td></tr>';
+  } else {
+    selected.forEach(function(s){
+      var q = s.qty || 1;
+      var lineTotal = Math.round(s.price * q * 100) / 100;
+      var nameCell = q > 1
+        ? s.name + ' <span style="color:#9a9488;font-size:11px;">· '+q+' × '+fmtE(s.price)+'</span>'
+        : s.name;
+      rowsHtml += '<tr><td style="color:'+cConcepto+';font-size:'+szBody+';">'+nameCell+'</td><td style="color:'+cConcepto+';font-size:'+szBody+';">'+fmtE(lineTotal)+'</td></tr>';
+    });
+  }
+
+  // Totals
+  var totalsHtml = '';
+  if(descPct>0){
+    totalsHtml += '<div class="total-row"><span class="total-label">Subtotal</span><span class="total-val">'+fmtE(subtotal)+'</span></div>';
+    totalsHtml += '<div class="total-row"><span class="total-label">Descuento '+descPct+'%</span><span class="total-val" style="color:#c04040;">− '+fmtE(descAmt)+'</span></div>';
+  }
+  if(togsState.iva && ivaPct>0){
+    totalsHtml += '<div class="total-row"><span class="total-label">Base imponible</span><span class="total-val">'+fmtE(base)+'</span></div>';
+    totalsHtml += '<div class="total-row"><span class="total-label">IVA '+ivaPct+'%</span><span class="total-val">'+fmtE(ivaAmt)+'</span></div>';
+  }
+  totalsHtml += '<div class="total-row grand" style="margin-top:6px;padding-top:6px;border-top:1.5px solid '+cTotal+';"><span class="total-label" style="color:'+cTotal+';">Total</span><span class="total-val" style="color:'+cTotal+';font-size:'+szTotal+';font-family:'+font+';">'+fmtE(total)+'</span></div>';
+
+  // Payment + mensaje según tipo de documento (fusionado para evitar redundancia)
+  var payHtml = '';
+  var validezHtml = '';
+
+  if(tipo === 'nota'){
+    // NOTA DE CARGO: una sola caja con IBAN + mensaje de cargo integrado
+    // Texto natural según el vencimiento indicado
+    var vencLower = venc.toLowerCase();
+    var cargoMsg;
+    if(vencLower === 'al recibir' || vencLower === 'domiciliado'){
+      cargoMsg = 'El importe se cargará en la cuenta indicada ('+venc.toLowerCase()+').';
+    } else {
+      cargoMsg = 'El importe se cargará en la cuenta indicada en '+venc.toLowerCase()+'.';
+    }
+    if(togsState.iban && iban){
+      payHtml =
+        '<div class="payment-box">'+
+          '<p class="pb-label">Cargo en cuenta</p>'+
+          '<p class="pb-iban">'+iban+'</p>'+
+          '<p class="pb-note">'+cargoMsg+'</p>'+
+        '</div>';
+    } else {
+      // Sin IBAN, al menos el mensaje
+      validezHtml =
+        '<div class="validity-box" style="background:#f0f4ff;border-color:#c5d0f5;">'+
+          '<div class="vdot" style="background:#4060c0;"></div>'+
+          '<p class="vtxt" style="color:#2a45a0;">El importe se cargará en la cuenta indicada.</p>'+
+        '</div>';
+    }
+  } else {
+    // PRESUPUESTO / FACTURA / PROFORMA: caja de pago + mensaje separados
+    if(togsState.iban && iban){
+      payHtml =
+        '<div class="payment-box">'+
+          '<p class="pb-label">Datos de pago</p>'+
+          '<p class="pb-iban">'+iban+'</p>'+
+          '<p class="pb-note">Vencimiento: '+venc+'</p>'+
+        '</div>';
+    }
+    if(togsState.validez && tipo==='presupuesto'){
+      validezHtml =
+        '<div class="validity-box">'+
+          '<div class="vdot"></div>'+
+          '<p class="vtxt">Presupuesto válido durante '+docValidez+'. Pendiente de aceptación.</p>'+
+        '</div>';
+    } else if(tipo==='factura'){
+      validezHtml =
+        '<div class="validity-box">'+
+          '<div class="vdot"></div>'+
+          '<p class="vtxt">Pendiente de pago. Gracias por su confianza.</p>'+
+        '</div>';
+    }
+  }
+
+  // Nota
+  var notaHtml = docNota
+    ? '<p style="font-size:11px;color:#9a9488;margin-top:.75rem;line-height:1.5;font-style:italic;">'+docNota+'</p>'
+    : '';
+
+  // Cliente TO box
+  var toHtml = '';
+  if(clNombre||clDni||clDir){
+    toHtml =
+      '<div class="to-box">'+
+        '<p class="to-label">'+lblDestino+'</p>'+
+        (clNombre?'<p class="to-name" style="color:'+cCliente+';font-family:'+font+';">'+clNombre+'</p>':'')+
+        (clDni?'<p class="to-dni">'+clDni+'</p>':'')+
+        (clDir?'<p style="font-size:11px;color:#9a9488;margin-top:2px;">'+clDir+'</p>':'')+
+      '</div>';
+  }
+
+  // Footer — datos de contacto de la gestoría
+  var footerParts = [];
+  if(aNombre) footerParts.push('<strong style="color:rgba(255,255,255,.75);font-weight:600;">'+aNombre+'</strong>');
+  if(aNif) footerParts.push('NIF '+aNif);
+  if(aTel) footerParts.push(aTel);
+  if(aEmail) footerParts.push(aEmail);
+  var footerHtml = footerParts.length
+    ? '<div class="card-footer" style="background:'+hdr+';">'+footerParts.join(' &nbsp;·&nbsp; ')+'</div>'
+    : '';
+
+  document.getElementById('preview-card').innerHTML =
+    '<div class="ch" style="background:'+hdr+';">'+
+      '<p class="ch-doctype" style="font-size:'+szTitle+';font-family:'+font+';">'+label+'</p>'+
+      (txtSubtitulo ? '<p class="ch-sub" style="font-family:'+font+';">'+txtSubtitulo+'</p>' : '')+
+      '<div class="ch-refline">'+
+        '<span class="ch-refchip">'+(tipo==='presupuesto'?'Presup. ':tipo==='factura'?'Fra. ':'Ref. ')+num+'</span>'+
+        '<span class="ch-divider"></span>'+
+        '<span class="ch-date">'+fecha+'</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="cb" style="font-family:'+font+';">'+
+      toHtml+
+      '<table class="items-table">'+
+        '<thead><tr><th>'+lblConcepto+'</th><th style="text-align:right;">'+lblImporte+'</th></tr></thead>'+
+        '<tbody>'+rowsHtml+'</tbody>'+
+      '</table>'+
+      '<div class="totals">'+totalsHtml+'</div>'+
+      payHtml+
+      validezHtml+
+      notaHtml+
+    '</div>'+
+    footerHtml;
+}
+
+function setVenc(txt){
+  document.getElementById('cl-venc').value = txt;
+  render();
+}
+function resetSizes(){
+  var d={'d-size-title':27,'d-size-total':18,'d-size-body':13};
+  Object.keys(d).forEach(function(id){
+    var el=document.getElementById(id); if(el) el.value=d[id];
+    var lbl=document.getElementById('dv-'+id.replace('d-','')); if(lbl) lbl.textContent=d[id]+'px';
+  });
+  saveSettings(); render();
+}
+function resetColores(){
+  document.getElementById('dc-cliente').value='#1a1814';
+  document.getElementById('dc-concepto').value='#2a2420';
+  document.getElementById('dc-total').value='#1a1814';
+  saveSettings(); render();
+}
+
+// ── TABS ──
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── DATE ──
+function hoy(){
+  var d=new Date();
+  return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+}
+
+// ── NÚMERO DE DOCUMENTO ──
+// Genera un número con apariencia correlativa: AÑO/NNNN
+// Basado en el día del año para que parezca secuencial y coherente,
+// con un pequeño componente aleatorio para que no se repita.
+function generarNumero(){
+  var d = new Date();
+  var year = d.getFullYear();
+  // Día del año (1-366)
+  var inicioAno = new Date(year, 0, 0);
+  var diff = d - inicioAno;
+  var diaDelAno = Math.floor(diff / (1000 * 60 * 60 * 24));
+  // Número base que crece a lo largo del año (parece correlativo)
+  // ~ entre 3 y 8 documentos por día de media
+  var base = diaDelAno * 4 + Math.floor(Math.random() * 4) + 1;
+  var num = String(base).padStart(4, '0');
+  document.getElementById('doc-num').value = year + '/' + num;
+  render();
+}
+
+// ── AUTOSAVE FULL SETTINGS ──
+// Campos de configuración que persisten entre sesiones (no datos del cliente)
+var SAVED_FIELDS = [
+  // Gestoría
+  'a-nombre','a-nif','a-dir','a-tel','a-email','a-web',
+  // Documento defaults
+  'doc-color','doc-color-custom','doc-validez',
+  // IVA default
+  'iva-tipo',
+  // Diseño
+  'd-font','d-size-title','d-size-total','d-size-body',
+  'dc-cliente','dc-concepto','dc-total',
+  'd-subtitulo','d-lbl-destino','d-lbl-concepto','d-lbl-importe'
+];
+
+function saveSettings(){
+  var data = {};
+  SAVED_FIELDS.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) data[id] = el.value;
+  });
+  data.__togs = togsState;
+  // Guardar catálogo de servicios (precios editados y servicios personalizados)
+  data.__services = services.map(function(s){
+    return {id:s.id, cat:s.cat, name:s.name, price:s.price, qty:(s.qty||1), checked:s.checked, custom:!!s.custom};
+  });
+  try { localStorage.setItem('hon_settings', JSON.stringify(data)); } catch(e){}
+}
+
+function loadSettings(){
+  try {
+    var raw = localStorage.getItem('hon_settings');
+    if(!raw) return;
+    var data = JSON.parse(raw);
+    SAVED_FIELDS.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && data[id] !== undefined) el.value = data[id];
+    });
+    if(data.__togs){
+      Object.keys(data.__togs).forEach(function(k){
+        togsState[k] = data.__togs[k];
+        var t = document.getElementById('tog-'+k);
+        if(t) t.classList.toggle('on', togsState[k]);
+      });
+    }
+    // Restaurar catálogo de servicios
+    if(Array.isArray(data.__services) && data.__services.length){
+      services = data.__services.map(function(s){
+        return {id:s.id, cat:s.cat, name:s.name, price:s.price, qty:(s.qty||1), checked:s.checked, custom:!!s.custom};
+      });
+    }
+    // custom color row visible?
+    if(document.getElementById('doc-color').value === 'custom'){
+      document.getElementById('doc-color-custom-row').style.display = '';
+    }
+  } catch(e){}
+}
+
+// Botón de confirmación visual (los datos ya se guardan automáticamente)
+function saveAsesoria(){
+  saveSettings();
+  var m=document.getElementById('save-msg');
+  m.style.display='block';
+  setTimeout(function(){m.style.display='none';},2000);
+}
+
+// ── EXPORT ──
+// Captura la tarjeta como rectángulo plano con fondo blanco (sin esquinas redondeadas)
+function capturarTarjeta(callback){
+  var card = document.getElementById('preview-card');
+  // Guardar estilos originales
+  var origRadius = card.style.borderRadius;
+  var origBorder = card.style.border;
+  // Aplanar para la captura
+  card.style.borderRadius = '0';
+  card.style.border = 'none';
+  html2canvas(card,{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false}).then(function(c){
+    // Restaurar estilos
+    card.style.borderRadius = origRadius;
+    card.style.border = origBorder;
+    callback(c);
+  });
+}
+
+function exportJpg(){
+  var m=document.getElementById('xmsg');
+  m.textContent='Generando imagen...';
+  capturarTarjeta(function(c){
+    var a=document.createElement('a');
+    a.download='Honorarios_'+(gv('cl-nombre')||'cliente').replace(/\s+/g,'_')+'.jpg';
+    a.href=c.toDataURL('image/jpeg',.95);
+    a.click();
+    m.textContent='Imagen guardada ✓';
+    setTimeout(function(){m.textContent='';},2500);
+  });
+}
+
+// ── COPY TO CLIPBOARD ──
+function copyToClipboard(){
+  var m=document.getElementById('xmsg');
+  if(!navigator.clipboard || !window.ClipboardItem){
+    m.textContent='Tu navegador no soporta copiar imágenes';
+    setTimeout(function(){m.textContent='';},3000);
+    return;
+  }
+  m.textContent='Copiando...';
+  capturarTarjeta(function(c){
+    c.toBlob(function(blob){
+      navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){
+        m.textContent='Imagen copiada ✓ pégala con Ctrl+V';
+        setTimeout(function(){m.textContent='';},3500);
+      }).catch(function(){
+        m.textContent='Error al copiar';
+        setTimeout(function(){m.textContent='';},3000);
+      });
+    },'image/png');
+  });
+}
+function exportPdf(){
+  var m=document.getElementById('xmsg');
+  m.textContent='Generando PDF...';
+  capturarTarjeta(function(c){
+    var img=c.toDataURL('image/jpeg',.95);
+    var pdfW=595, pdfH=Math.round(c.height*pdfW/c.width);
+    var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{margin:0;padding:0;}@page{size:'+pdfW+'pt '+pdfH+'pt;margin:0;}img{width:100%;display:block;}</style></head><body><img src="'+img+'"></body></html>';
+    var win=window.open('','_blank');
+    win.document.write(html);
+    win.document.close();
+    win.onload=function(){win.print();};
+    m.textContent='PDF abierto ✓';
+    setTimeout(function(){m.textContent='';},2500);
+  });
+}
+
+// ── INIT ──
+loadSettings();
+document.getElementById('doc-fecha').value = hoy();
+if(!document.getElementById('doc-num').value){ generarNumero(); }
+document.getElementById('doc-color').addEventListener('change',function(){
+  document.getElementById('doc-color-custom-row').style.display = this.value==='custom' ? '' : 'none';
+  render();
+});
+buildSvcList();
+render();
+
+// Guardar automáticamente en cada cambio de los campos de configuración
+document.querySelectorAll('input, select, textarea').forEach(function(el){
+  if(el.id && SAVED_FIELDS.indexOf(el.id) !== -1){
+    el.addEventListener('input', saveSettings);
+    el.addEventListener('change', saveSettings);
+  }
+});
+</script>
+</body>
+</html>

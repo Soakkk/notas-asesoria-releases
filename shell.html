@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>notas asesoria</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    background: #1a1a1a;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  /* ── Menú lateral ── */
+  .sidebar {
+    width: 230px;
+    flex: 0 0 230px;
+    background: #141414;
+    border-right: 1px solid #2a2a2a;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px;
+  }
+  .brand {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    padding: 6px 10px 4px;
+  }
+  .brand small {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #7a7a7a;
+    letter-spacing: .04em;
+    margin-top: 2px;
+    text-transform: uppercase;
+  }
+  .nav {
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #cfcfcf;
+    font-size: 14px;
+    font-family: inherit;
+    padding: 11px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .nav-btn:hover { background: #1f1f1f; color: #fff; }
+  .nav-btn.active {
+    background: #2a2a2a;
+    border-color: #3a3a3a;
+    color: #fff;
+    font-weight: 600;
+  }
+  .nav-btn .ic { font-size: 17px; line-height: 1; }
+  .spacer { flex: 1; }
+  .foot {
+    font-size: 11px;
+    color: #5a5a5a;
+    padding: 10px;
+    line-height: 1.5;
+    border-top: 1px solid #242424;
+  }
+
+  /* ── Zona de contenido ── */
+  .content { flex: 1; position: relative; background: #1a1a1a; }
+  .pane {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: none;
+  }
+  .pane.active { display: block; }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      notas asesoria
+      <small>Herramientas de gestoría</small>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-target="irpf">
+        <span class="ic">🧾</span> Resultado IRPF
+      </button>
+      <button class="nav-btn" data-target="hon">
+        <span class="ic">💶</span> Honorarios
+      </button>
+    </nav>
+
+    <div class="spacer"></div>
+    <div class="foot">
+      La configuración (datos de la gestoría, diseño y precios) se guarda en este
+      ordenador. Versión 1.0.0
+    </div>
+  </aside>
+
+  <main class="content">
+    <iframe id="irpf" class="pane active" src="IRPF_2025_Pro.html"></iframe>
+    <iframe id="hon" class="pane" src="Honorarios_Gestoria_Pro.html"></iframe>
+  </main>
+
+  <script>
+    var buttons = document.querySelectorAll('.nav-btn');
+    var panes = document.querySelectorAll('.pane');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-target');
+        buttons.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        panes.forEach(function (p) {
+          p.classList.toggle('active', p.id === target);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

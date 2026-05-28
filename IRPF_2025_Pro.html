@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRPF 2025 · Gestoría Pro</title>
+<script src="vendor/html2canvas.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #0a0a0a;
+  color: #e8e8e8;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color-scheme: dark;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: #111;
+  border-bottom: 1px solid #222;
+  padding: 0 1.5rem;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-title { font-size: 13px; font-weight: 600; color: #f0f0f0; letter-spacing: 0.02em; }
+.topbar-sep { width: 1px; height: 20px; background: #2a2a2a; }
+
+.tab-btn {
+  font-size: 12px; padding: 5px 12px; border-radius: 6px;
+  border: none; background: transparent; color: #666; cursor: pointer;
+  transition: all 0.15s;
+}
+.tab-btn.active { background: #1e1e1e; color: #f0f0f0; }
+.tab-btn:hover:not(.active) { color: #aaa; }
+
+.topbar-right { margin-left: auto; display: flex; gap: 8px; }
+.export-btn {
+  font-size: 12px; font-weight: 500; padding: 6px 14px;
+  border-radius: 7px; cursor: pointer; transition: opacity 0.15s;
+  border: none;
+}
+.export-btn:active { opacity: 0.7; }
+.export-jpg { background: #f0f0f0; color: #111; }
+.export-pdf { background: #1e3a5f; color: #a8c8f0; border: 1px solid #2a4a70; }
+.export-copy { background: #1e4a2e; color: #5adf8a; border: 1px solid #2a5a3a; }
+#export-msg { font-size: 11px; color: #555; align-self: center; }
+
+/* ── LAYOUT ── */
+.workspace {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  height: calc(100vh - 48px);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 300px;
+  background: #111;
+  border-right: 1px solid #1e1e1e;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 2px; }
+
+.tab-panel { display: none; padding: 1.25rem; }
+.tab-panel.active { display: block; }
+
+.sec { margin-bottom: 1.25rem; }
+.sec-title {
+  font-size: 9px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #3a3a3a; margin-bottom: 10px;
+  padding-bottom: 6px; border-bottom: 1px solid #1e1e1e;
+}
+
+.field { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.field label { font-size: 11px; color: #aaa; min-width: 80px; flex-shrink: 0; }
+.field input[type=text],
+.field input[type=number],
+.field select,
+.field input[type=color] {
+  flex: 1; font-size: 13px; color: #ffffff;
+  background: #2a2a2a; border: 1px solid #4a4a4a;
+  border-radius: 5px; padding: 7px 10px; outline: none;
+  color-scheme: dark;
+}
+.field input:focus, .field select:focus { border-color: #6a6a6a; background: #333; }
+.field input::placeholder { color: #888; font-style: italic; }
+.field select option { background: #2a2a2a; color: #fff; }
+.field input[type=color] { padding: 2px 4px; height: 28px; cursor: pointer; }
+
+.toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.toggle-label { font-size: 12px; color: #aaa; }
+.toggle {
+  width: 36px; height: 20px; background: #222; border-radius: 10px;
+  border: none; cursor: pointer; position: relative; transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle.on { background: #2a5a3a; }
+.toggle::after {
+  content:''; position: absolute; top: 2px; left: 2px;
+  width: 16px; height: 16px; border-radius: 50%; background: #555; transition: all 0.2s;
+}
+.toggle.on::after { left: 18px; background: #5adf8a; }
+
+.disc-preset {
+  font-size: 11px; font-weight: 500; padding: 5px 10px; border-radius: 6px;
+  background: #1c1c1c; color: #bbb; border: 1px solid #333;
+  cursor: pointer; transition: all .15s;
+}
+.disc-preset:hover { background: #252525; border-color: #4a4a4a; color: #fff; }
+.disc-preset:active { transform: scale(0.97); }
+
+.range-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.range-row label { font-size: 11px; color: #666; min-width: 80px; }
+.range-row input[type=range] { flex: 1; accent-color: #4a8a6a; }
+.range-val { font-size: 11px; color: #888; min-width: 28px; text-align: right; }
+
+.font-preview {
+  margin-top: 6px; padding: 8px 10px;
+  background: #0a0a0a; border: 1px solid #1e1e1e; border-radius: 6px;
+  font-size: 13px; color: #aaa;
+}
+
+/* ── PREVIEW AREA ── */
+.preview-area {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2.5rem;
+  background: #0e0e0e;
+}
+
+/* ── CARD ── */
+.card {
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  width: 420px;
+  border: 1px solid #e0dbd3;
+}
+
+.card-header { padding: 1.5rem; }
+.c-eyebrow {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 12px;
+}
+.c-name { color: #fff; line-height: 1.2; }
+.c-name2 { line-height: 1.2; margin-top: 2px; }
+.c-subrow { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; }
+.c-dni { font-family: 'DM Mono', 'Courier New', monospace; letter-spacing: 0.04em; }
+.c-badge {
+  font-size: 11px; padding: 3px 10px; border-radius: 20px;
+  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.card-body { padding: 1.5rem; }
+
+.c-resultado {
+  border-radius: 10px; padding: 1.125rem 1.25rem;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1rem;
+}
+.c-res-label-sm { font-size: 10px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; margin-bottom: 4px; }
+.c-res-label { font-weight: 500; }
+.c-res-amount { font-weight: 300; }
+
+.c-iban {
+  border-radius: 10px; padding: 0.875rem 1rem;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1.25rem; background: #f5f1eb; border: 1.5px solid #d8d3cc;
+}
+.c-iban-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: #7a746c; margin-bottom: 4px; }
+.c-iban-num { font-family: 'DM Mono', 'Courier New', monospace; font-weight: 500; color: #1a1814; letter-spacing: 0.04em; }
+
+.c-divider { border: none; border-top: 1px solid #e8e3dc; margin: 1.125rem 0; }
+
+.c-plazos-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.c-plazos-title { font-weight: 500; color: #1a1814; }
+.c-plazos-tag { font-size: 11px; color: #7a746c; }
+.c-plazos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 0.75rem; }
+.c-plazo { background: #f5f1eb; border: 1px solid #e5dfd5; border-radius: 6px; padding: 0.75rem; }
+.c-p-label { font-size: 10px; color: #7a746c; margin-bottom: 4px; }
+.c-p-amount { font-weight: 500; color: #1a1814; margin-bottom: 3px; }
+.c-p-date { font-size: 11px; color: #7a746c; }
+
+.c-masplazos {
+  background: #f0f4ff; border: 1px solid #c5d0f5;
+  border-radius: 6px; padding: 0.7rem 1rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.c-masplazos-txt { font-size: 12px; color: #2a45a0; }
+
+.c-footer {
+  margin-top: 0.75rem; background: #fffbef;
+  border: 1px solid #f0dc90; border-radius: 8px;
+  padding: 0.8rem 1rem; display: flex; align-items: center; gap: 10px;
+}
+.c-footer-dot { width: 9px; height: 9px; border-radius: 50%; background: #f5a623; flex-shrink: 0; }
+.c-footer-txt { font-size: 13px; font-weight: 600; color: #7a5000; }
+
+.c-asesoria {
+  padding: 0.6rem 1.5rem;
+  font-size: 11px; text-align: center;
+  color: rgba(255,255,255,0.35);
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+/* ghost placeholders */
+.ghost { font-style: italic; opacity: 0.25; }
+
+@media print { .topbar,.sidebar { display:none; } .preview-area { padding:0; } }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span class="topbar-title">IRPF 2025 · Pro</span>
+  <div class="topbar-sep"></div>
+  <button class="tab-btn active" onclick="switchTab('datos',this)">Datos</button>
+  <button class="tab-btn" onclick="switchTab('diseno',this)">Diseño</button>
+  <button class="tab-btn" onclick="switchTab('asesoria',this)">Gestoría</button>
+  <div class="topbar-right">
+    <span id="export-msg"></span>
+    <button class="export-btn export-copy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
+    <button class="export-btn export-jpg" onclick="exportJpg()">Guardar JPG</button>
+    <button class="export-btn export-pdf" onclick="exportPdf()">Guardar PDF</button>
+  </div>
+</div>
+
+<div class="workspace">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+  <!-- TAB: DATOS -->
+  <div class="tab-panel active" id="tab-datos">
+
+    <div class="sec">
+      <p class="sec-title">Declarante principal</p>
+      <div class="field"><label>Nombre</label><input type="text" id="f-nombre" placeholder="Nombre y apellidos" oninput="render()"></div>
+      <div class="field"><label>DNI</label><input type="text" id="f-dni" placeholder="00000000X" oninput="render()"></div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title">Modalidad</p>
+      <div class="toggle-row">
+        <span class="toggle-label">Declaración conjunta</span>
+        <button class="toggle" id="tog-conjunta" onclick="toggleConjunta()"></button>
+      </div>
+      <div id="sec-conyuge" style="display:none;">
+        <div class="field"><label>Cónyuge</label><input type="text" id="f-conyuge" placeholder="Nombre y apellidos" oninput="render()"></div>
+        <div class="field"><label>DNI cónyuge</label><input type="text" id="f-dni2" placeholder="00000000X" oninput="render()"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title">Resultado</p>
+      <div class="field"><label>Tipo</label>
+        <select id="f-tipo" onchange="onTipoChange()">
+          <option value="pagar">A pagar</option>
+          <option value="devolver">A devolver</option>
+          <option value="cero">Sin cuota</option>
+        </select>
+      </div>
+      <div class="field"><label>Importe (€)</label><input type="text" id="f-importe" placeholder="0,00 o -1.156,80" oninput="render()"></div>
+      <div class="field"><label>IBAN</label><input type="text" id="f-iban" placeholder="ES00 0000 0000 0000" oninput="render()"></div>
+    </div>
+
+    <div class="sec" id="sec-plazos">
+      <p class="sec-title">Pago fraccionado 60/40</p>
+      <div class="toggle-row">
+        <span class="toggle-label">Activar fraccionamiento</span>
+        <button class="toggle on" id="tog-fracciona" onclick="toggleFracciona()"></button>
+      </div>
+      <div id="sec-pct">
+        <div class="field"><label>% 1.er plazo</label><input type="number" id="f-pct" value="60" min="1" max="99" step="1" oninput="render()"></div>
+        <div style="font-size:11px;color:#3a3a3a;margin-top:4px;line-height:1.6;padding-left:88px;">
+          1.er cargo: 1 jul. 2026<br>2.º cargo: 5 nov. 2026
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title">Nota adicional</p>
+      <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;">
+        <button class="disc-preset" onclick="setNota('aeat-dev')">Aviso devolución AEAT</button>
+        <button class="disc-preset" onclick="setNota('')">Limpiar</button>
+      </div>
+      <div class="field" style="align-items:flex-start;">
+        <label style="padding-top:4px;">Texto</label>
+        <textarea id="f-nota" placeholder="Ej: Pendiente justificante de alquiler..." oninput="render()"
+          style="flex:1;font-size:13px;color:#ffffff;background:#2a2a2a;border:1px solid #4a4a4a;border-radius:5px;padding:7px 10px;outline:none;resize:vertical;min-height:54px;font-family:inherit;color-scheme:dark;"></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB: DISEÑO -->
+  <div class="tab-panel" id="tab-diseno">
+
+    <div class="sec">
+      <p class="sec-title">Cabecera</p>
+      <div class="field"><label>Título</label><input type="text" id="f-titulo" value="DECLARACIÓN DE LA RENTA / IRPF" oninput="render()"></div>
+      <div class="field"><label>Ejercicio</label><input type="text" id="f-ejercicio" value="2025" oninput="render()"></div>
+      <div class="field"><label>Color fondo</label>
+        <select id="f-color" onchange="render()">
+          <option value="#1a1a2e">Noche</option>
+          <option value="#0f3460">Azul marino</option>
+          <option value="#1b4332">Verde oscuro</option>
+          <option value="#3d0000">Granate</option>
+          <option value="#2d2d2d">Antracita</option>
+          <option value="custom">Personalizado…</option>
+        </select>
+      </div>
+      <div class="field" id="custom-color-row" style="display:none;">
+        <label>Color hex</label><input type="color" id="f-color-custom" value="#1a1a2e" oninput="render()">
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title">Tipografía</p>
+      <div class="field"><label>Fuente</label>
+        <select id="f-font" onchange="applyFont()">
+          <option value="'Segoe UI',system-ui,sans-serif">Segoe UI (sistema)</option>
+          <option value="Georgia,serif">Georgia (serif)</option>
+          <option value="'Courier New',monospace">Courier New (mono)</option>
+          <option value="Arial,sans-serif">Arial</option>
+          <option value="'Times New Roman',serif">Times New Roman</option>
+          <option value="Verdana,sans-serif">Verdana</option>
+          <option value="Tahoma,sans-serif">Tahoma</option>
+        </select>
+      </div>
+      <div class="range-row">
+        <label>Nombre</label>
+        <input type="range" id="f-size-name" min="14" max="30" value="21" oninput="render()">
+        <span class="range-val" id="v-size-name">21px</span>
+      </div>
+      <div class="range-row">
+        <label>Importe</label>
+        <input type="range" id="f-size-amount" min="20" max="48" value="32" oninput="render()">
+        <span class="range-val" id="v-size-amount">32px</span>
+      </div>
+      <div class="range-row">
+        <label>Cuerpo</label>
+        <input type="range" id="f-size-body" min="10" max="16" value="13" oninput="render()">
+        <span class="range-val" id="v-size-body">13px</span>
+      </div>
+      <button onclick="resetSizes()" style="font-size:11px;color:#555;background:transparent;border:none;cursor:pointer;margin-top:2px;margin-bottom:4px;">↺ Restaurar tamaños por defecto</button>
+      <div class="font-preview" id="font-preview-box">Vista previa tipografía</div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title">Colores de texto</p>
+      <div class="field"><label>Nombre</label><input type="color" id="c-nombre" value="#ffffff" oninput="render()"></div>
+      <div class="field"><label>DNI</label><input type="color" id="c-dni" value="#9999bb" oninput="render()"></div>
+      <div class="field"><label>A pagar</label><input type="color" id="c-pagar" value="#c0392b" oninput="render()"></div>
+      <div class="field"><label>A devolver</label><input type="color" id="c-devolver" value="#1e7a45" oninput="render()"></div>
+      <div class="field"><label>Sin cuota</label><input type="color" id="c-cero" value="#7a746c" oninput="render()"></div>
+      <div class="field"><label>Plazo importe</label><input type="color" id="c-plazo" value="#1a1814" oninput="render()"></div>
+      <div class="field"><label>Confirmación</label><input type="color" id="c-confirm" value="#7a5000" oninput="render()"></div>
+      <button onclick="resetColors()" style="font-size:11px;color:#555;background:transparent;border:none;cursor:pointer;margin-top:4px;">↺ Restaurar colores por defecto</button>
+    </div>
+
+  </div>
+
+  <!-- TAB: GESTORÍA -->
+  <div class="tab-panel" id="tab-asesoria">
+    <div class="sec">
+      <p class="sec-title">Datos de la gestoría</p>
+      <div class="field"><label>Nombre</label><input type="text" id="a-nombre" placeholder="Tu Gestoría S.L." oninput="render()"></div>
+      <div class="field"><label>Teléfono</label><input type="text" id="a-tel" placeholder="000 000 000" oninput="render()"></div>
+      <div class="field"><label>Email</label><input type="text" id="a-email" placeholder="info@gestoria.es" oninput="render()"></div>
+      <div class="field"><label>Web</label><input type="text" id="a-web" placeholder="www.gestoria.es" oninput="render()"></div>
+    </div>
+    <div class="sec">
+      <p class="sec-title">Pie de tarjeta</p>
+      <div class="toggle-row">
+        <span class="toggle-label">Mostrar datos gestoría</span>
+        <button class="toggle on" id="tog-asesoria" onclick="toggleAsesoria()"></button>
+      </div>
+      <div class="field"><label>Color pie</label><input type="color" id="a-color" value="#1a1a2e" oninput="render()"></div>
+      <button onclick="saveAsesoria()" style="margin-top:8px;width:100%;padding:7px;font-size:12px;font-weight:500;background:#1e3a1e;color:#5adf8a;border:1px solid #2a5a2a;border-radius:6px;cursor:pointer;">Guardar como mis datos por defecto</button>
+      <p id="save-msg" style="font-size:11px;color:#3a3a3a;text-align:center;margin-top:6px;display:none;">Guardado ✓</p>
+    </div>
+  </div>
+
+</div>
+<!-- END SIDEBAR -->
+
+<!-- PREVIEW -->
+<div class="preview-area">
+  <div class="card" id="preview-card"></div>
+</div>
+
+</div><!-- end workspace -->
+
+<script>
+// ── STATE ──
+var conjunta = false;
+var fracciona = true;
+var showAsesoria = true;
+
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── PRESETS NOTAS ──
+var NOTA_PRESETS = {
+  'aeat-dev': 'La AEAT dispone hasta el 31 de diciembre para efectuar la devolución. Le rogamos verifique que el IBAN indicado es correcto.'
+};
+
+function setNota(key){
+  var txt = key ? (NOTA_PRESETS[key] || '') : '';
+  document.getElementById('f-nota').value = txt;
+  render();
+}
+
+function onTipoChange(){
+  var tipo = document.getElementById('f-tipo').value;
+  var notaEl = document.getElementById('f-nota');
+  var current = notaEl.value.trim();
+  // Si cambia a "devolver" y el campo está vacío, autorrellenar
+  if(tipo === 'devolver' && current === ''){
+    notaEl.value = NOTA_PRESETS['aeat-dev'];
+  }
+  // Si cambia de "devolver" a otro tipo y el campo tiene exactamente el preset, limpiar
+  else if(tipo !== 'devolver' && current === NOTA_PRESETS['aeat-dev']){
+    notaEl.value = '';
+  }
+  render();
+}
+
+function toggleConjunta(){
+  conjunta = !conjunta;
+  var tog = document.getElementById('tog-conjunta');
+  tog.classList.toggle('on', conjunta);
+  document.getElementById('sec-conyuge').style.display = conjunta ? '' : 'none';
+  render();
+}
+
+function toggleFracciona(){
+  fracciona = !fracciona;
+  var tog = document.getElementById('tog-fracciona');
+  tog.classList.toggle('on', fracciona);
+  document.getElementById('sec-pct').style.display = fracciona ? '' : 'none';
+  render();
+}
+
+function toggleAsesoria(){
+  showAsesoria = !showAsesoria;
+  document.getElementById('tog-asesoria').classList.toggle('on', showAsesoria);
+  saveSettings();
+  render();
+}
+
+// ── COLOR PICKER FOR HEADER ──
+document.getElementById('f-color').addEventListener('change', function(){
+  document.getElementById('custom-color-row').style.display = this.value === 'custom' ? '' : 'none';
+  render();
+});
+
+function getHeaderColor(){
+  var sel = document.getElementById('f-color').value;
+  return sel === 'custom' ? document.getElementById('f-color-custom').value : sel;
+}
+
+// ── TYPOGRAPHY ──
+function applyFont(){
+  var f = document.getElementById('f-font').value;
+  document.getElementById('font-preview-box').style.fontFamily = f;
+  render();
+}
+function getFont(){ return document.getElementById('f-font').value; }
+function getSz(id){ return document.getElementById(id).value+'px'; }
+
+document.querySelectorAll('input[type=range]').forEach(function(r){
+  r.addEventListener('input', function(){
+    var vid = 'v-'+this.id.replace('f-','');
+    var el = document.getElementById(vid);
+    if(el) el.textContent = this.value+'px';
+  });
+});
+
+// ── COLORS ──
+function gc(id){ return document.getElementById(id).value; }
+function resetColors(){
+  document.getElementById('c-nombre').value='#ffffff';
+  document.getElementById('c-dni').value='#9999bb';
+  document.getElementById('c-pagar').value='#c0392b';
+  document.getElementById('c-devolver').value='#1e7a45';
+  document.getElementById('c-cero').value='#7a746c';
+  document.getElementById('c-plazo').value='#1a1814';
+  document.getElementById('c-confirm').value='#7a5000';
+  render();
+}
+
+// ── UTILS ──
+function fmt(n){
+  var num = parseFloat(n);
+  if(isNaN(num)) return '—';
+  return num.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+}
+// Parser inteligente de números: acepta "1.156,80", "-1.156,80", "1156.80", "1156,80", "1156"
+function parseSpanishNumber(s){
+  if(!s) return NaN;
+  var str = String(s).trim().replace(/€|\s/g,'');
+  if(!str) return NaN;
+  var neg = str.charAt(0)==='-';
+  if(neg) str = str.substring(1);
+  // Si hay coma y punto, la coma suele ser decimal (formato español)
+  if(str.indexOf(',') !== -1 && str.indexOf('.') !== -1){
+    str = str.replace(/\./g,'').replace(',','.');
+  }
+  // Si solo hay coma, es separador decimal español
+  else if(str.indexOf(',') !== -1){
+    str = str.replace(',','.');
+  }
+  // Si solo hay puntos y hay más de uno, son separadores de miles
+  else if((str.match(/\./g)||[]).length > 1){
+    str = str.replace(/\./g,'');
+  }
+  var n = parseFloat(str);
+  return isNaN(n) ? NaN : (neg ? -n : n);
+}
+function fmtIban(s){
+  if(!s||!s.trim()) return null;
+  return s.replace(/[^A-Z0-9]/gi,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();
+}
+function gv(id){ return document.getElementById(id).value.trim(); }
+function ghost(t,c){ return '<span style="color:'+(c||'rgba(255,255,255,0.18)')+';font-style:italic;">'+t+'</span>'; }
+
+// ── RENDER ──
+function render(){
+  var tipo = gv('f-tipo');
+  var isDevolver = tipo==='devolver';
+  var isCero = tipo==='cero';
+  var showPago = !isCero && !isDevolver && fracciona;
+  document.getElementById('sec-plazos').style.display = (tipo==='pagar') ? '' : 'none';
+
+  // Parser inteligente: acepta formato español (1.156,80 / -1.156,80) e inglés (1156.80)
+  var rawImp = document.getElementById('f-importe').value.trim();
+  var imp = parseSpanishNumber(rawImp);
+
+  // Detección automática: si el importe es negativo, es a devolver
+  var autoDevolver = !isNaN(imp) && imp < 0;
+  if(autoDevolver && tipo === 'pagar'){
+    // Cambiar el selector automáticamente sin romper el flujo
+    document.getElementById('f-tipo').value = 'devolver';
+    tipo = 'devolver';
+    isDevolver = true;
+    showPago = false;
+    document.getElementById('sec-plazos').style.display = 'none';
+    // Autorrellenar nota si está vacía
+    var notaEl = document.getElementById('f-nota');
+    if(notaEl.value.trim() === ''){
+      notaEl.value = NOTA_PRESETS['aeat-dev'];
+    }
+  }
+  // Trabajar siempre con valor absoluto para los cálculos y la visualización
+  if(!isNaN(imp)) imp = Math.abs(imp);
+
+  var pct = Math.min(99,Math.max(1,parseInt(gv('f-pct'))||60));
+  var p1 = !isNaN(imp) ? Math.round(imp*(pct/100)*100)/100 : null;
+  var p2 = !isNaN(imp) ? Math.round((imp-p1)*100)/100 : null;
+  var iban = fmtIban(gv('f-iban'));
+
+  // design
+  var hdrColor = getHeaderColor();
+  var font = getFont();
+  var szName = getSz('f-size-name');
+  var szAmt  = getSz('f-size-amount');
+  var szBody = getSz('f-size-body');
+
+  var cNombre   = gc('c-nombre');
+  var cDni      = gc('c-dni');
+  var resColor  = isDevolver ? gc('c-devolver') : isCero ? gc('c-cero') : gc('c-pagar');
+  var resBg     = isDevolver ? '#f0faf4' : isCero ? '#f8f7f5' : '#fff0f0';
+  var resBorder = isDevolver ? '#b8e8c8' : isCero ? '#e0dbd3' : '#f5c2c2';
+  var resLabel  = isDevolver ? 'A devolver' : isCero ? 'Sin cuota' : 'A pagar';
+  var ibanLabel = isDevolver ? 'Cuenta de devolución' : 'Cuenta de cargo';
+  var cConfirm  = gc('c-confirm');
+  var cPlazo    = gc('c-plazo');
+
+  var nombre  = gv('f-nombre');
+  var dni     = gv('f-dni');
+  var conyuge = gv('f-conyuge');
+  var dni2    = gv('f-dni2');
+  var nota    = gv('f-nota');
+
+  // Gestoría
+  var aNombre = gv('a-nombre');
+  var aTel    = gv('a-tel');
+  var aEmail  = gv('a-email');
+  var aWeb    = gv('a-web');
+  var aColor  = gc('a-color');
+
+  // Header HTML — Reescritura completa para conjunta clara
+  var labelStyle = 'font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:2px;';
+  var nameStyle = 'font-size:'+szName+';font-weight:500;color:'+cNombre+';font-family:'+font+';line-height:1.2;';
+  var ghostNameStyle = 'font-size:'+szName+';font-style:italic;color:rgba(255,255,255,0.2);font-family:'+font+';line-height:1.2;';
+  var dniStyle = 'font-size:14px;font-weight:700;color:'+cDni+';font-family:\'DM Mono\',\'Courier New\',monospace;letter-spacing:.06em;margin-top:3px;';
+  var ghostDniStyle = 'font-size:14px;font-weight:700;font-style:italic;color:rgba(255,255,255,0.2);font-family:\'DM Mono\',monospace;letter-spacing:.06em;margin-top:3px;';
+
+  var declaranteBlock = function(label, nombre, dni){
+    var nameHtml = nombre
+      ? '<p style="'+nameStyle+'">'+nombre+'</p>'
+      : '<p style="'+ghostNameStyle+'">Nombre y apellidos</p>';
+    var dniHtml = dni
+      ? '<p style="'+dniStyle+'">DNI '+dni+'</p>'
+      : '<p style="'+ghostDniStyle+'">DNI 00000000X</p>';
+    var labelHtml = label ? '<p style="'+labelStyle+'">'+label+'</p>' : '';
+    return '<div style="margin-bottom:6px;">'+labelHtml+nameHtml+dniHtml+'</div>';
+  };
+
+  var declarantesHtml = '';
+  if(conjunta){
+    declarantesHtml =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:8px 0;border-top:1px solid rgba(255,255,255,0.1);border-bottom:1px solid rgba(255,255,255,0.1);margin:8px 0 4px;">'+
+        declaranteBlock('Titular', nombre, dni)+
+        declaranteBlock('Cónyuge', conyuge, dni2)+
+      '</div>';
+  } else {
+    declarantesHtml = declaranteBlock('', nombre, dni);
+  }
+
+  // Mantenemos variables antiguas como vacías para no romper resto del render
+  var nombreHtml = '';
+  var conyugeHtml = '';
+  var dniHtml = '';
+
+  var badgeLabel = conjunta ? 'Conjunta' : 'Individual';
+
+  // Importe
+  var amtHtml = !isNaN(imp)
+    ? fmt(imp)
+    : '<span class="ghost">0,00 €</span>';
+
+  // IBAN
+  var ibanHtml = '<div class="c-iban"'+(iban?'':' style="opacity:0.4;"')+'>'+
+    '<div><p class="c-iban-label" style="font-family:'+font+';font-size:'+szBody+';">'+ibanLabel+'</p>'+
+    '<p class="c-iban-num" style="font-size:'+szBody+';"'+(iban?'':' style="font-style:italic;color:#aaa;"')+'>'+
+      (iban||'ES00 0000 0000 0000 0000 0000')+'</p></div>'+
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a09890" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'+
+  '</div>';
+
+  // Plazos
+  var plazosHtml = '';
+  if(showPago){
+    plazosHtml =
+      '<hr class="c-divider">'+
+      '<div class="c-plazos-header">'+
+        '<span class="c-plazos-title" style="font-size:'+szBody+';font-family:'+font+';">Pago fraccionado</span>'+
+        '<span class="c-plazos-tag">Sin intereses · '+pct+'% / '+(100-pct)+'%</span>'+
+      '</div>'+
+      '<div class="c-plazos-grid">'+
+        '<div class="c-plazo">'+
+          '<p class="c-p-label">1.er plazo · '+pct+'%</p>'+
+          '<p class="c-p-amount" style="font-size:'+Math.max(14,parseInt(szAmt)-12)+'px;color:'+cPlazo+';font-family:'+font+';">'+(p1!==null?fmt(p1):'—')+'</p>'+
+          '<p class="c-p-date">1 jul. 2026</p>'+
+        '</div>'+
+        '<div class="c-plazo">'+
+          '<p class="c-p-label">2.º plazo · '+(100-pct)+'%</p>'+
+          '<p class="c-p-amount" style="font-size:'+Math.max(14,parseInt(szAmt)-12)+'px;color:'+cPlazo+';font-family:'+font+';">'+(p2!==null?fmt(p2):'—')+'</p>'+
+          '<p class="c-p-date">5 nov. 2026</p>'+
+        '</div>'+
+      '</div>'+
+      '<div class="c-masplazos">'+
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a45a0" stroke-width="2" stroke-linecap="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'+
+        '<p class="c-masplazos-txt">¿Prefiere más plazos? Consúltenos y lo tramitamos.</p>'+
+      '</div>';
+  } else if(!isCero && !isDevolver && !fracciona){
+    plazosHtml =
+      '<hr class="c-divider">'+
+      '<div style="background:#f5f1eb;border:1px solid #e5dfd5;border-radius:8px;padding:0.75rem 1rem;font-size:'+szBody+';color:#7a746c;font-family:'+font+';">'+
+        'Pago íntegro al presentar la declaración.'+
+      '</div>';
+  }
+
+  // Nota
+  var notaHtml = nota
+    ? '<div style="margin-top:0.75rem;background:#f8f7f5;border:1px solid #e5e0d8;border-radius:8px;padding:0.75rem 1rem;font-size:11px;color:#7a746c;line-height:1.5;">'+nota+'</div>'
+    : '';
+
+  // Footer gestoría
+  var asesoriaHtml = '';
+  if(showAsesoria && (aNombre||aTel||aEmail||aWeb)){
+    var parts = [];
+    if(aNombre) parts.push('<strong>'+aNombre+'</strong>');
+    if(aTel) parts.push(aTel);
+    if(aEmail) parts.push(aEmail);
+    if(aWeb) parts.push(aWeb);
+    asesoriaHtml =
+      '<div class="c-asesoria" style="background:'+aColor+';font-size:11px;color:rgba(255,255,255,0.45);padding:0.6rem 1.5rem;text-align:center;border-top:1px solid rgba(255,255,255,0.08);">'+
+      parts.join(' &nbsp;·&nbsp; ')+
+      '</div>';
+  }
+
+  document.getElementById('preview-card').innerHTML =
+    '<div class="card-header" style="background:'+hdrColor+';">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">'+
+        '<p class="c-eyebrow" style="font-size:13px;font-weight:700;letter-spacing:.06em;font-family:'+font+';margin:0;text-align:left;">'+(gv('f-titulo')||'DECLARACIÓN DE LA RENTA / IRPF')+' '+(gv('f-ejercicio')||'')+'</p>'+
+        '<span class="c-badge">'+badgeLabel+'</span>'+
+      '</div>'+
+      declarantesHtml+
+    '</div>'+
+    '<div class="card-body">'+
+      '<div class="c-resultado" style="background:'+resBg+';border:1px solid '+resBorder+';">'+
+        '<div>'+
+          '<p class="c-res-label-sm" style="color:'+resColor+';">Resultado</p>'+
+          '<p class="c-res-label" style="font-size:'+szBody+';color:'+resColor+';">'+resLabel+'</p>'+
+        '</div>'+
+        '<p class="c-res-amount" style="font-size:'+szAmt+';color:'+resColor+';font-family:'+font+';">'+amtHtml+'</p>'+
+      '</div>'+
+      ibanHtml+
+      plazosHtml+
+      notaHtml+
+      '<div class="c-footer">'+
+        '<div class="c-footer-dot"></div>'+
+        '<p class="c-footer-txt" style="color:'+cConfirm+';font-family:'+font+';">Pendiente de su confirmación para presentar</p>'+
+      '</div>'+
+    '</div>'+
+    asesoriaHtml;
+}
+
+// ── EXPORT JPG ──
+// Captura la tarjeta como rectángulo plano con fondo blanco (sin esquinas redondeadas)
+function capturarTarjeta(callback){
+  var card = document.getElementById('preview-card');
+  var origRadius = card.style.borderRadius;
+  var origBorder = card.style.border;
+  card.style.borderRadius = '0';
+  card.style.border = 'none';
+  html2canvas(card,{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false}).then(function(c){
+    card.style.borderRadius = origRadius;
+    card.style.border = origBorder;
+    callback(c);
+  });
+}
+
+function exportJpg(){
+  var msg = document.getElementById('export-msg');
+  msg.textContent = 'Generando JPG...';
+  capturarTarjeta(function(canvas){
+    var a = document.createElement('a');
+    var n = (gv('f-nombre')||'IRPF').replace(/\s+/g,'_');
+    a.download = 'IRPF_2025_'+n+'.jpg';
+    a.href = canvas.toDataURL('image/jpeg',0.95);
+    a.click();
+    msg.textContent = 'JPG guardado ✓';
+    setTimeout(function(){ msg.textContent=''; },2500);
+  });
+}
+
+// ── COPY TO CLIPBOARD ──
+function copyToClipboard(){
+  var msg = document.getElementById('export-msg');
+  if(!navigator.clipboard || !window.ClipboardItem){
+    msg.textContent = 'Tu navegador no soporta copiar imágenes';
+    setTimeout(function(){ msg.textContent=''; },3000);
+    return;
+  }
+  msg.textContent = 'Copiando...';
+  capturarTarjeta(function(canvas){
+    canvas.toBlob(function(blob){
+      navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){
+        msg.textContent = 'Imagen copiada ✓ pégala con Ctrl+V';
+        setTimeout(function(){ msg.textContent=''; },3500);
+      }).catch(function(err){
+        msg.textContent = 'Error al copiar';
+        setTimeout(function(){ msg.textContent=''; },3000);
+      });
+    },'image/png');
+  });
+}
+
+// ── EXPORT PDF ──
+function exportPdf(){
+  var msg = document.getElementById('export-msg');
+  msg.textContent = 'Generando PDF...';
+  capturarTarjeta(function(canvas){
+    var imgData = canvas.toDataURL('image/jpeg',0.95);
+    var w = canvas.width, h = canvas.height;
+    var pdfW = 595;
+    var pdfH = Math.round(h * pdfW / w);
+    var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">'+
+      '<style>*{margin:0;padding:0;box-sizing:border-box;}body{background:#fff;}'+
+      '@page{size:'+pdfW+'pt '+pdfH+'pt;margin:0;}'+
+      'img{width:100%;display:block;}</style></head><body>'+
+      '<img src="'+imgData+'"></body></html>';
+    var win = window.open('','_blank');
+    win.document.write(html);
+    win.document.close();
+    win.onload = function(){ win.print(); };
+    msg.textContent = 'PDF abierto ✓';
+    setTimeout(function(){ msg.textContent=''; },2500);
+  });
+}
+
+// ── RESET SIZES ──
+function resetSizes(){
+  var defaults = {'f-size-name':21,'f-size-amount':32,'f-size-body':13};
+  Object.keys(defaults).forEach(function(id){
+    var el = document.getElementById(id);
+    el.value = defaults[id];
+    var vid = 'v-'+id.replace('f-','');
+    var lbl = document.getElementById(vid);
+    if(lbl) lbl.textContent = defaults[id]+'px';
+  });
+  renderAndSave();
+}
+
+// ── AUTOSAVE ALL SETTINGS ──
+// IDs cuya configuración se guarda entre sesiones (sin datos de cliente)
+var SAVED_FIELDS = [
+  // Diseño
+  'f-titulo','f-ejercicio',
+  'f-color','f-color-custom','f-font',
+  'f-size-name','f-size-amount','f-size-body',
+  'c-nombre','c-dni','c-pagar','c-devolver','c-cero','c-plazo','c-confirm',
+  // Gestoría
+  'a-nombre','a-tel','a-email','a-web','a-color'
+];
+
+function saveSettings(){
+  var data = {};
+  SAVED_FIELDS.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) data[id] = el.value;
+  });
+  data.__togAsesoria = showAsesoria;
+  try { localStorage.setItem('irpf_settings', JSON.stringify(data)); } catch(e){}
+}
+
+function loadSettings(){
+  try {
+    var raw = localStorage.getItem('irpf_settings');
+    if(!raw) return;
+    var data = JSON.parse(raw);
+    SAVED_FIELDS.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && data[id] !== undefined) el.value = data[id];
+    });
+    // range labels
+    ['f-size-name','f-size-amount','f-size-body'].forEach(function(id){
+      var el = document.getElementById(id);
+      var lbl = document.getElementById('v-'+id.replace('f-',''));
+      if(el && lbl) lbl.textContent = el.value+'px';
+    });
+    // custom header color row
+    if(document.getElementById('f-color').value === 'custom'){
+      document.getElementById('custom-color-row').style.display = '';
+    }
+    // toggle asesoría
+    if(data.__togAsesoria !== undefined){
+      showAsesoria = data.__togAsesoria;
+      document.getElementById('tog-asesoria').classList.toggle('on', showAsesoria);
+    }
+  } catch(e){}
+}
+
+// Wrap render to save after each change
+function renderAndSave(){
+  render();
+  saveSettings();
+}
+
+// ── SAVE / LOAD GESTORÍA ──
+function saveAsesoria(){
+  // Ya se guarda automáticamente por saveSettings, este botón es solo confirmación visual
+  saveSettings();
+  var msg = document.getElementById('save-msg');
+  msg.style.display='block';
+  setTimeout(function(){ msg.style.display='none'; }, 2000);
+}
+
+// init
+loadSettings();
+render();
+
+// Hook all inputs to autosave
+document.querySelectorAll('input, select, textarea').forEach(function(el){
+  if(el.id && SAVED_FIELDS.indexOf(el.id) !== -1){
+    el.addEventListener('input', saveSettings);
+    el.addEventListener('change', saveSettings);
+  }
+});
+</script>
+</body>
+</html>
