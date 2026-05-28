@@ -160,8 +160,19 @@ body{
 /* CARD */
 .card{
   background:#fff;border-radius:16px;overflow:hidden;
-  width:440px;border:1px solid #e0dbd3;
+  width:430px;border:1px solid #e6e1d8;
+  box-shadow:0 1px 3px rgba(0,0,0,0.05);
 }
+
+/* ── AVISO UNIFICADO (clases compartidas con IRPF) ── */
+.av-head{padding:1.5rem 1.5rem 1.4rem;text-align:center;}
+.av-brand{font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.62);margin-bottom:10px;}
+.av-title{font-weight:600;color:#fff;line-height:1.15;}
+.av-meta{font-size:12px;color:rgba(255,255,255,0.55);margin-top:8px;letter-spacing:0.02em;}
+.av-to{background:#f7f5f1;border:1px solid #e8e3da;border-radius:10px;padding:0.85rem 1.05rem;margin-bottom:1.1rem;}
+.av-to-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#a89f93;margin-bottom:5px;}
+.av-to-name{font-weight:600;color:#1a1814;line-height:1.25;}
+.av-to-dni{font-family:'Courier New',monospace;font-size:12px;font-weight:700;color:#7a746c;letter-spacing:0.04em;margin-top:3px;}
 .ch{padding:1.6rem 1.5rem 1.4rem;text-align:center;}
 .ch-doctype{font-size:27px;font-weight:700;color:#fff;letter-spacing:-0.01em;line-height:1.1;}
 .ch-sub{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.45);margin-top:5px;}
@@ -232,7 +243,7 @@ body{
   <div class="topbar-right">
     <span id="xmsg"></span>
     <button class="xbtn xcopy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
-    <button class="xbtn xjpg" onclick="exportJpg()">Guardar JPG</button>
+    <button class="xbtn xjpg" onclick="saveImage()">Guardar imagen</button>
     <button class="xbtn xpdf" onclick="exportPdf()">Guardar PDF</button>
   </div>
 </div>
@@ -862,11 +873,11 @@ function render(){
   var toHtml = '';
   if(clNombre||clDni||clDir){
     toHtml =
-      '<div class="to-box">'+
-        '<p class="to-label">'+lblDestino+'</p>'+
-        (clNombre?'<p class="to-name" style="color:'+cCliente+';font-family:'+font+';">'+clNombre+'</p>':'')+
-        (clDni?'<p class="to-dni">'+clDni+'</p>':'')+
-        (clDir?'<p style="font-size:11px;color:#9a9488;margin-top:2px;">'+clDir+'</p>':'')+
+      '<div class="av-to">'+
+        '<p class="av-to-label">'+lblDestino+'</p>'+
+        (clNombre?'<p class="av-to-name" style="color:'+cCliente+';font-family:'+font+';font-size:15px;">'+clNombre+'</p>':'')+
+        (clDni?'<p class="av-to-dni">'+clDni+'</p>':'')+
+        (clDir?'<p style="font-size:11px;color:#9a9488;margin-top:3px;">'+clDir+'</p>':'')+
       '</div>';
   }
 
@@ -881,14 +892,12 @@ function render(){
     : '';
 
   document.getElementById('preview-card').innerHTML =
-    '<div class="ch" style="background:'+hdr+';">'+
-      '<p class="ch-doctype" style="font-size:'+szTitle+';font-family:'+font+';">'+label+'</p>'+
-      (txtSubtitulo ? '<p class="ch-sub" style="font-family:'+font+';">'+txtSubtitulo+'</p>' : '')+
-      '<div class="ch-refline">'+
-        '<span class="ch-refchip">'+(tipo==='presupuesto'?'Presup. ':tipo==='factura'?'Fra. ':'Ref. ')+num+'</span>'+
-        '<span class="ch-divider"></span>'+
-        '<span class="ch-date">'+fecha+'</span>'+
-      '</div>'+
+    '<div class="av-head" style="background:'+hdr+';">'+
+      (aNombre
+        ? '<p class="av-brand" style="font-family:'+font+';">'+aNombre+'</p>'
+        : (txtSubtitulo ? '<p class="av-brand" style="font-family:'+font+';">'+txtSubtitulo+'</p>' : ''))+
+      '<p class="av-title" style="font-size:'+szTitle+';font-family:'+font+';">'+label+'</p>'+
+      '<p class="av-meta" style="font-family:'+font+';">'+(tipo==='presupuesto'?'Presup. ':tipo==='factura'?'Fra. ':'Ref. ')+num+'  ·  '+fecha+'</p>'+
     '</div>'+
     '<div class="cb" style="font-family:'+font+';">'+
       toHtml+
@@ -1040,55 +1049,61 @@ function capturarTarjeta(callback){
   });
 }
 
-function exportJpg(){
+// En la app de escritorio se delega en la captura nativa (vía el shell), idéntica a la vista previa.
+// Fuera de la app (navegador) se usa html2canvas como respaldo.
+function inApp(){ return window.parent && window.parent !== window; }
+function avisoFilename(){
+  return docLabel(gv('doc-tipo')).replace(/\s+/g,'_')+'_'+(gv('cl-nombre')||'cliente').replace(/\s+/g,'_');
+}
+function requestExport(mode){
+  if(inApp()){
+    window.parent.postMessage({source:'aviso-tool', type:'export', mode:mode, filename:avisoFilename()}, '*');
+  } else {
+    fallbackExport(mode);
+  }
+}
+function copyToClipboard(){ requestExport('clipboard'); }
+function saveImage(){ requestExport('png'); }
+function exportPdf(){ requestExport('pdf'); }
+
+function fallbackExport(mode){
   var m=document.getElementById('xmsg');
-  m.textContent='Generando imagen...';
-  capturarTarjeta(function(c){
-    var a=document.createElement('a');
-    a.download='Honorarios_'+(gv('cl-nombre')||'cliente').replace(/\s+/g,'_')+'.jpg';
-    a.href=c.toDataURL('image/jpeg',.95);
-    a.click();
-    m.textContent='Imagen guardada ✓';
-    setTimeout(function(){m.textContent='';},2500);
-  });
+  if(mode==='clipboard'){
+    if(!navigator.clipboard || !window.ClipboardItem){ m.textContent='Tu navegador no soporta copiar imágenes'; return; }
+    m.textContent='Copiando...';
+    capturarTarjeta(function(c){
+      c.toBlob(function(blob){
+        navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){
+          m.textContent='Imagen copiada ✓'; setTimeout(function(){m.textContent='';},3000);
+        }).catch(function(){ m.textContent='Error al copiar'; });
+      },'image/png');
+    });
+  } else if(mode==='pdf'){
+    m.textContent='Generando PDF...';
+    capturarTarjeta(function(c){
+      var img=c.toDataURL('image/jpeg',.95);
+      var pdfW=595, pdfH=Math.round(c.height*pdfW/c.width);
+      var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{margin:0;padding:0;}@page{size:'+pdfW+'pt '+pdfH+'pt;margin:0;}img{width:100%;display:block;}</style></head><body><img src="'+img+'"></body></html>';
+      var win=window.open('','_blank'); win.document.write(html); win.document.close(); win.onload=function(){win.print();};
+      m.textContent='PDF abierto ✓'; setTimeout(function(){m.textContent='';},2500);
+    });
+  } else {
+    m.textContent='Generando imagen...';
+    capturarTarjeta(function(c){
+      var a=document.createElement('a'); a.download=avisoFilename()+'.png'; a.href=c.toDataURL('image/png'); a.click();
+      m.textContent='Imagen guardada ✓'; setTimeout(function(){m.textContent='';},2500);
+    });
+  }
 }
 
-// ── COPY TO CLIPBOARD ──
-function copyToClipboard(){
-  var m=document.getElementById('xmsg');
-  if(!navigator.clipboard || !window.ClipboardItem){
-    m.textContent='Tu navegador no soporta copiar imágenes';
-    setTimeout(function(){m.textContent='';},3000);
-    return;
-  }
-  m.textContent='Copiando...';
-  capturarTarjeta(function(c){
-    c.toBlob(function(blob){
-      navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){
-        m.textContent='Imagen copiada ✓ pégala con Ctrl+V';
-        setTimeout(function(){m.textContent='';},3500);
-      }).catch(function(){
-        m.textContent='Error al copiar';
-        setTimeout(function(){m.textContent='';},3000);
-      });
-    },'image/png');
-  });
-}
-function exportPdf(){
-  var m=document.getElementById('xmsg');
-  m.textContent='Generando PDF...';
-  capturarTarjeta(function(c){
-    var img=c.toDataURL('image/jpeg',.95);
-    var pdfW=595, pdfH=Math.round(c.height*pdfW/c.width);
-    var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{margin:0;padding:0;}@page{size:'+pdfW+'pt '+pdfH+'pt;margin:0;}img{width:100%;display:block;}</style></head><body><img src="'+img+'"></body></html>';
-    var win=window.open('','_blank');
-    win.document.write(html);
-    win.document.close();
-    win.onload=function(){win.print();};
-    m.textContent='PDF abierto ✓';
-    setTimeout(function(){m.textContent='';},2500);
-  });
-}
+// Atajos: Ctrl/Cmd+Shift+C copiar · Ctrl/Cmd+S imagen · Ctrl/Cmd+P PDF
+document.addEventListener('keydown', function(e){
+  var mod = e.ctrlKey || e.metaKey;
+  if(!mod) return;
+  if(e.shiftKey && (e.key==='C'||e.key==='c')){ e.preventDefault(); copyToClipboard(); }
+  else if(e.key==='s'||e.key==='S'){ e.preventDefault(); saveImage(); }
+  else if(e.key==='p'||e.key==='P'){ e.preventDefault(); exportPdf(); }
+});
 
 // ── INIT ──
 loadSettings();

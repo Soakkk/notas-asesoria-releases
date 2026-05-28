@@ -5,133 +5,211 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>notas asesoria</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    display: flex;
-    background: #1a1a1a;
-    color: #fff;
-    overflow: hidden;
+  :root{
+    --bg:#15171c;
+    --panel:#1b1e24;
+    --panel-2:#22262e;
+    --border:#2a2f38;
+    --text:#e8eaed;
+    --muted:#8b919c;
+    --faint:#5a606b;
+    --accent:#5b9cf0;
+    --accent-soft:#1f3350;
+    --ok:#4adf8a;
+    --err:#ff7a7a;
   }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+
+  .app-main{display:flex;flex:1;overflow:hidden;}
 
   /* ── Menú lateral ── */
-  .sidebar {
-    width: 230px;
-    flex: 0 0 230px;
-    background: #141414;
-    border-right: 1px solid #2a2a2a;
-    display: flex;
-    flex-direction: column;
-    padding: 18px 14px;
+  .sidebar{
+    width:230px;flex:0 0 230px;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    padding:16px 14px;
   }
-  .brand {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: .02em;
-    padding: 6px 10px 4px;
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 2px;}
+  .brand-logo{
+    width:30px;height:30px;border-radius:8px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),#3f7fd6);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:700;font-size:15px;
   }
-  .brand small {
-    display: block;
-    font-size: 11px;
-    font-weight: 500;
-    color: #7a7a7a;
-    letter-spacing: .04em;
-    margin-top: 2px;
-    text-transform: uppercase;
+  .brand-txt{font-size:15px;font-weight:700;letter-spacing:.01em;line-height:1.1;}
+  .brand-txt small{display:block;font-size:10px;font-weight:600;color:var(--faint);
+    letter-spacing:.06em;text-transform:uppercase;margin-top:2px;}
+
+  .nav{margin-top:22px;display:flex;flex-direction:column;gap:5px;}
+  .nav-label{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--faint);padding:0 10px 6px;}
+  .nav-btn{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+    background:transparent;border:1px solid transparent;color:var(--muted);
+    font-size:14px;font-family:inherit;padding:10px 12px;border-radius:9px;cursor:pointer;
+    transition:background .12s,color .12s,border-color .12s;
   }
-  .nav {
-    margin-top: 26px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .nav-btn {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    border: 1px solid transparent;
-    color: #cfcfcf;
-    font-size: 14px;
-    font-family: inherit;
-    padding: 11px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background .12s, color .12s;
-  }
-  .nav-btn:hover { background: #1f1f1f; color: #fff; }
-  .nav-btn.active {
-    background: #2a2a2a;
-    border-color: #3a3a3a;
-    color: #fff;
-    font-weight: 600;
-  }
-  .nav-btn .ic { font-size: 17px; line-height: 1; }
-  .spacer { flex: 1; }
-  .foot {
-    font-size: 11px;
-    color: #5a5a5a;
-    padding: 10px;
-    line-height: 1.5;
-    border-top: 1px solid #242424;
+  .nav-btn:hover{background:var(--panel-2);color:var(--text);}
+  .nav-btn.active{background:var(--accent-soft);border-color:#2f4d75;color:#dbe9ff;font-weight:600;}
+  .nav-btn .ic{font-size:16px;line-height:1;width:18px;text-align:center;}
+
+  .spacer{flex:1;}
+  .side-foot{font-size:10px;color:var(--faint);padding:10px;line-height:1.6;border-top:1px solid var(--border);}
+  .side-foot kbd{
+    background:var(--panel-2);border:1px solid var(--border);border-radius:4px;
+    padding:1px 5px;font-size:10px;color:var(--muted);font-family:inherit;
   }
 
-  /* ── Zona de contenido ── */
-  .content { flex: 1; position: relative; background: #1a1a1a; }
-  .pane {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: none;
+  /* ── Contenido ── */
+  .content{flex:1;position:relative;background:var(--bg);}
+  .pane{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;}
+  .pane.active{display:block;}
+
+  /* ── Barra de estado ── */
+  .statusbar{
+    height:28px;flex-shrink:0;
+    background:var(--panel);border-top:1px solid var(--border);
+    display:flex;align-items:center;gap:10px;padding:0 14px;
+    font-size:12px;color:var(--muted);
   }
-  .pane.active { display: block; }
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex-shrink:0;transition:background .15s;}
+  .status-dot.busy{background:var(--accent);}
+  .status-dot.ok{background:var(--ok);}
+  .status-dot.err{background:var(--err);}
+  #status-msg{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #status-msg.ok{color:var(--ok);}
+  #status-msg.err{color:var(--err);}
+  .status-right{color:var(--faint);font-size:11px;}
 </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">
-      notas asesoria
-      <small>Herramientas de gestoría</small>
-    </div>
+  <div class="app-main">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">na</div>
+        <div class="brand-txt">notas asesoria<small>Gestoría</small></div>
+      </div>
 
-    <nav class="nav">
-      <button class="nav-btn active" data-target="irpf">
-        <span class="ic">🧾</span> Resultado IRPF
-      </button>
-      <button class="nav-btn" data-target="hon">
-        <span class="ic">💶</span> Honorarios
-      </button>
-    </nav>
+      <nav class="nav">
+        <span class="nav-label">Avisos al cliente</span>
+        <button class="nav-btn active" data-target="irpf">
+          <span class="ic">🧾</span> Resultado IRPF
+        </button>
+        <button class="nav-btn" data-target="hon">
+          <span class="ic">💶</span> Honorarios
+        </button>
+      </nav>
 
-    <div class="spacer"></div>
-    <div class="foot">
-      La configuración (datos de la gestoría, diseño y precios) se guarda en este
-      ordenador. Versión 1.0.0
-    </div>
-  </aside>
+      <div class="spacer"></div>
+      <div class="side-foot">
+        Atajos: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copiar ·
+        <kbd>Ctrl</kbd>+<kbd>S</kbd> imagen · <kbd>Ctrl</kbd>+<kbd>P</kbd> PDF<br>
+        La configuración se guarda en este equipo · v1.1.0
+      </div>
+    </aside>
 
-  <main class="content">
-    <iframe id="irpf" class="pane active" src="IRPF_2025_Pro.html"></iframe>
-    <iframe id="hon" class="pane" src="Honorarios_Gestoria_Pro.html"></iframe>
-  </main>
+    <main class="content">
+      <iframe id="irpf" class="pane active" src="IRPF_2025_Pro.html"></iframe>
+      <iframe id="hon" class="pane" src="Honorarios_Gestoria_Pro.html"></iframe>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="status-dot" id="status-dot"></span>
+    <span id="status-msg">Listo</span>
+    <span class="status-right" id="status-right">Resultado IRPF</span>
+  </footer>
 
   <script>
     var buttons = document.querySelectorAll('.nav-btn');
     var panes = document.querySelectorAll('.pane');
+    var labels = { irpf: 'Resultado IRPF', hon: 'Honorarios' };
+
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var target = btn.getAttribute('data-target');
         buttons.forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
-        panes.forEach(function (p) {
-          p.classList.toggle('active', p.id === target);
-        });
+        panes.forEach(function (p) { p.classList.toggle('active', p.id === target); });
+        document.getElementById('status-right').textContent = labels[target] || '';
+        setStatus('Listo');
       });
+    });
+
+    // ── Barra de estado ──
+    function setStatus(msg, kind) {
+      var dot = document.getElementById('status-dot');
+      var el = document.getElementById('status-msg');
+      el.textContent = msg;
+      el.className = (kind === 'ok' || kind === 'err') ? kind : '';
+      dot.className = 'status-dot' + (kind ? ' ' + kind : '');
+    }
+
+    function activePane() { return document.querySelector('.pane.active'); }
+
+    // ── Orquestación de la exportación nativa ──
+    // El iframe pide exportar; el shell lee la tarjeta y delega en el proceso principal (preload).
+    function doExport(iframe, mode, filename) {
+      if (!iframe) iframe = activePane();
+      if (!window.exportAPI) {
+        setStatus('La exportación nativa no está disponible en esta ventana.', 'err');
+        return;
+      }
+      var doc = iframe.contentDocument;
+      var card = doc && doc.getElementById('preview-card');
+      if (!card) { setStatus('No hay ningún aviso para exportar.', 'err'); return; }
+
+      var rect = card.getBoundingClientRect();
+      var css = '';
+      doc.querySelectorAll('style').forEach(function (s) { css += s.textContent + '\n'; });
+
+      setStatus(mode === 'pdf' ? 'Generando PDF…' : mode === 'clipboard' ? 'Copiando imagen…' : 'Generando imagen…', 'busy');
+
+      window.exportAPI.run({
+        mode: mode,
+        cardHtml: card.outerHTML,
+        css: css,
+        width: rect.width,
+        height: rect.height,
+        filename: filename || 'aviso'
+      }).then(function (r) {
+        if (!r || !r.ok) { setStatus('No se pudo exportar' + (r && r.error ? ': ' + r.error : ''), 'err'); return; }
+        if (r.action === 'copied') setStatus('Imagen copiada ✓  ya puedes pegarla con Ctrl+V', 'ok');
+        else if (r.action === 'saved') setStatus('Guardado ✓  ' + r.path, 'ok');
+        else setStatus('Listo');
+      }).catch(function (err) { setStatus('Error al exportar: ' + err, 'err'); });
+    }
+
+    // Mensajes desde las herramientas (botones de export y atajos dentro del iframe)
+    window.addEventListener('message', function (e) {
+      var data = e.data || {};
+      if (data.source !== 'aviso-tool') return;
+      if (data.type === 'export') {
+        var iframe = null;
+        panes.forEach(function (f) { if (f.contentWindow === e.source) iframe = f; });
+        doExport(iframe, data.mode, data.filename);
+      } else if (data.type === 'status') {
+        setStatus(data.msg, data.kind);
+      }
+    });
+
+    // Atajos a nivel de shell (por si el foco está fuera del iframe)
+    document.addEventListener('keydown', function (e) {
+      var mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+      if (e.shiftKey && (e.key === 'C' || e.key === 'c')) { e.preventDefault(); doExport(null, 'clipboard'); }
+      else if (e.key === 's' || e.key === 'S') { e.preventDefault(); doExport(null, 'png'); }
+      else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); doExport(null, 'pdf'); }
     });
   </script>
 </body>

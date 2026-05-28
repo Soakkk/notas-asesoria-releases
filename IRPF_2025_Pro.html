@@ -147,11 +147,24 @@ body {
 /* ── CARD ── */
 .card {
   background: #fff;
-  border-radius: 18px;
+  border-radius: 16px;
   overflow: hidden;
-  width: 420px;
-  border: 1px solid #e0dbd3;
+  width: 430px;
+  border: 1px solid #e6e1d8;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
+
+/* ── AVISO UNIFICADO (clases compartidas con Honorarios) ── */
+.av-head { padding: 1.5rem 1.5rem 1.4rem; text-align: center; }
+.av-brand { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.62); margin-bottom: 10px; }
+.av-title { font-weight: 600; color: #fff; line-height: 1.15; }
+.av-meta { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 8px; letter-spacing: 0.02em; }
+.av-body { padding: 1.4rem 1.5rem 1.5rem; }
+.av-to { background: #f7f5f1; border: 1px solid #e8e3da; border-radius: 10px; padding: 0.85rem 1.05rem; margin-bottom: 1.1rem; }
+.av-to-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #a89f93; margin-bottom: 5px; }
+.av-to-name { font-weight: 600; color: #1a1814; line-height: 1.25; }
+.av-to-dni { font-family: 'Courier New', monospace; font-size: 12px; font-weight: 700; color: #7a746c; letter-spacing: 0.04em; margin-top: 3px; }
+.av-to-sub { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #b8af9f; margin-bottom: 1px; }
 
 .card-header { padding: 1.5rem; }
 .c-eyebrow {
@@ -241,7 +254,7 @@ body {
   <div class="topbar-right">
     <span id="export-msg"></span>
     <button class="export-btn export-copy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
-    <button class="export-btn export-jpg" onclick="exportJpg()">Guardar JPG</button>
+    <button class="export-btn export-jpg" onclick="saveImage()">Guardar imagen</button>
     <button class="export-btn export-pdf" onclick="exportPdf()">Guardar PDF</button>
   </div>
 </div>
@@ -319,7 +332,7 @@ body {
 
     <div class="sec">
       <p class="sec-title">Cabecera</p>
-      <div class="field"><label>Título</label><input type="text" id="f-titulo" value="DECLARACIÓN DE LA RENTA / IRPF" oninput="render()"></div>
+      <div class="field"><label>Título</label><input type="text" id="f-titulo" value="Declaración de la Renta" oninput="render()"></div>
       <div class="field"><label>Ejercicio</label><input type="text" id="f-ejercicio" value="2025" oninput="render()"></div>
       <div class="field"><label>Color fondo</label>
         <select id="f-color" onchange="render()">
@@ -370,8 +383,8 @@ body {
 
     <div class="sec">
       <p class="sec-title">Colores de texto</p>
-      <div class="field"><label>Nombre</label><input type="color" id="c-nombre" value="#ffffff" oninput="render()"></div>
-      <div class="field"><label>DNI</label><input type="color" id="c-dni" value="#9999bb" oninput="render()"></div>
+      <div class="field"><label>Destinatario</label><input type="color" id="c-nombre" value="#1a1814" oninput="render()"></div>
+      <div class="field"><label>DNI dest.</label><input type="color" id="c-dni" value="#7a746c" oninput="render()"></div>
       <div class="field"><label>A pagar</label><input type="color" id="c-pagar" value="#c0392b" oninput="render()"></div>
       <div class="field"><label>A devolver</label><input type="color" id="c-devolver" value="#1e7a45" oninput="render()"></div>
       <div class="field"><label>Sin cuota</label><input type="color" id="c-cero" value="#7a746c" oninput="render()"></div>
@@ -506,8 +519,8 @@ document.querySelectorAll('input[type=range]').forEach(function(r){
 // ── COLORS ──
 function gc(id){ return document.getElementById(id).value; }
 function resetColors(){
-  document.getElementById('c-nombre').value='#ffffff';
-  document.getElementById('c-dni').value='#9999bb';
+  document.getElementById('c-nombre').value='#1a1814';
+  document.getElementById('c-dni').value='#7a746c';
   document.getElementById('c-pagar').value='#c0392b';
   document.getElementById('c-devolver').value='#1e7a45';
   document.getElementById('c-cero').value='#7a746c';
@@ -616,41 +629,35 @@ function render(){
   var aWeb    = gv('a-web');
   var aColor  = gc('a-color');
 
-  // Header HTML — Reescritura completa para conjunta clara
-  var labelStyle = 'font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:2px;';
-  var nameStyle = 'font-size:'+szName+';font-weight:500;color:'+cNombre+';font-family:'+font+';line-height:1.2;';
-  var ghostNameStyle = 'font-size:'+szName+';font-style:italic;color:rgba(255,255,255,0.2);font-family:'+font+';line-height:1.2;';
-  var dniStyle = 'font-size:14px;font-weight:700;color:'+cDni+';font-family:\'DM Mono\',\'Courier New\',monospace;letter-spacing:.06em;margin-top:3px;';
-  var ghostDniStyle = 'font-size:14px;font-weight:700;font-style:italic;color:rgba(255,255,255,0.2);font-family:\'DM Mono\',monospace;letter-spacing:.06em;margin-top:3px;';
-
-  var declaranteBlock = function(label, nombre, dni){
-    var nameHtml = nombre
-      ? '<p style="'+nameStyle+'">'+nombre+'</p>'
-      : '<p style="'+ghostNameStyle+'">Nombre y apellidos</p>';
-    var dniHtml = dni
-      ? '<p style="'+dniStyle+'">DNI '+dni+'</p>'
-      : '<p style="'+ghostDniStyle+'">DNI 00000000X</p>';
-    var labelHtml = label ? '<p style="'+labelStyle+'">'+label+'</p>' : '';
-    return '<div style="margin-bottom:6px;">'+labelHtml+nameHtml+dniHtml+'</div>';
+  // ── Destinatario (caja en el cuerpo, diseño común con Honorarios) ──
+  var toRow = function(sub, nm, dn){
+    var subHtml = sub ? '<p class="av-to-sub">'+sub+'</p>' : '';
+    var nameHtml = nm
+      ? '<p class="av-to-name" style="font-size:'+szName+';color:'+cNombre+';font-family:'+font+';">'+nm+'</p>'
+      : '<p class="av-to-name" style="font-size:'+szName+';color:#c0bab0;font-style:italic;font-family:'+font+';">Nombre y apellidos</p>';
+    var dniHtml = dn
+      ? '<p class="av-to-dni" style="color:'+cDni+';">DNI '+dn+'</p>'
+      : '<p class="av-to-dni" style="color:#c8c2b8;font-style:italic;">DNI 00000000X</p>';
+    return '<div>'+subHtml+nameHtml+dniHtml+'</div>';
   };
 
-  var declarantesHtml = '';
-  if(conjunta){
-    declarantesHtml =
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:8px 0;border-top:1px solid rgba(255,255,255,0.1);border-bottom:1px solid rgba(255,255,255,0.1);margin:8px 0 4px;">'+
-        declaranteBlock('Titular', nombre, dni)+
-        declaranteBlock('Cónyuge', conyuge, dni2)+
-      '</div>';
-  } else {
-    declarantesHtml = declaranteBlock('', nombre, dni);
-  }
+  var destinatarioHtml =
+    '<div class="av-to">'+
+      '<p class="av-to-label">'+(conjunta?'Destinatarios':'Destinatario')+'</p>'+
+      (conjunta
+        ? toRow('Titular', nombre, dni) +
+          '<div style="height:1px;background:#e8e3da;margin:9px 0;"></div>' +
+          toRow('Cónyuge', conyuge, dni2)
+        : toRow('', nombre, dni))+
+    '</div>';
 
-  // Mantenemos variables antiguas como vacías para no romper resto del render
-  var nombreHtml = '';
-  var conyugeHtml = '';
-  var dniHtml = '';
-
-  var badgeLabel = conjunta ? 'Conjunta' : 'Individual';
+  // ── Cabecera de marca centrada ──
+  var titulo = gv('f-titulo') || 'Declaración de la Renta';
+  var ejercicioTxt = gv('f-ejercicio');
+  var metaParts = [];
+  if(ejercicioTxt) metaParts.push('Ejercicio '+ejercicioTxt);
+  metaParts.push(conjunta ? 'Declaración conjunta' : 'Declaración individual');
+  var brandHtml = aNombre ? '<p class="av-brand" style="font-family:'+font+';">'+aNombre+'</p>' : '';
 
   // Importe
   var amtHtml = !isNaN(imp)
@@ -718,14 +725,13 @@ function render(){
   }
 
   document.getElementById('preview-card').innerHTML =
-    '<div class="card-header" style="background:'+hdrColor+';">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">'+
-        '<p class="c-eyebrow" style="font-size:13px;font-weight:700;letter-spacing:.06em;font-family:'+font+';margin:0;text-align:left;">'+(gv('f-titulo')||'DECLARACIÓN DE LA RENTA / IRPF')+' '+(gv('f-ejercicio')||'')+'</p>'+
-        '<span class="c-badge">'+badgeLabel+'</span>'+
-      '</div>'+
-      declarantesHtml+
+    '<div class="av-head" style="background:'+hdrColor+';">'+
+      brandHtml+
+      '<p class="av-title" style="font-size:21px;font-family:'+font+';">'+titulo+'</p>'+
+      '<p class="av-meta" style="font-family:'+font+';">'+metaParts.join(' · ')+'</p>'+
     '</div>'+
-    '<div class="card-body">'+
+    '<div class="av-body">'+
+      destinatarioHtml+
       '<div class="c-resultado" style="background:'+resBg+';border:1px solid '+resBorder+';">'+
         '<div>'+
           '<p class="c-res-label-sm" style="color:'+resColor+';">Resultado</p>'+
@@ -759,64 +765,63 @@ function capturarTarjeta(callback){
   });
 }
 
-function exportJpg(){
-  var msg = document.getElementById('export-msg');
-  msg.textContent = 'Generando JPG...';
-  capturarTarjeta(function(canvas){
-    var a = document.createElement('a');
-    var n = (gv('f-nombre')||'IRPF').replace(/\s+/g,'_');
-    a.download = 'IRPF_2025_'+n+'.jpg';
-    a.href = canvas.toDataURL('image/jpeg',0.95);
-    a.click();
-    msg.textContent = 'JPG guardado ✓';
-    setTimeout(function(){ msg.textContent=''; },2500);
-  });
+// En la app de escritorio se delega en la captura nativa (vía el shell), que da una imagen
+// idéntica a la vista previa. Si se abre el HTML suelto en un navegador, se usa html2canvas.
+function inApp(){ return window.parent && window.parent !== window; }
+function avisoFilename(){
+  var n = (gv('f-nombre')||'IRPF').replace(/\s+/g,'_');
+  return 'IRPF_'+(gv('f-ejercicio')||'')+'_'+n;
 }
-
-// ── COPY TO CLIPBOARD ──
-function copyToClipboard(){
-  var msg = document.getElementById('export-msg');
-  if(!navigator.clipboard || !window.ClipboardItem){
-    msg.textContent = 'Tu navegador no soporta copiar imágenes';
-    setTimeout(function(){ msg.textContent=''; },3000);
-    return;
+function requestExport(mode){
+  if(inApp()){
+    window.parent.postMessage({source:'aviso-tool', type:'export', mode:mode, filename:avisoFilename()}, '*');
+  } else {
+    fallbackExport(mode);
   }
-  msg.textContent = 'Copiando...';
-  capturarTarjeta(function(canvas){
-    canvas.toBlob(function(blob){
-      navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){
-        msg.textContent = 'Imagen copiada ✓ pégala con Ctrl+V';
-        setTimeout(function(){ msg.textContent=''; },3500);
-      }).catch(function(err){
-        msg.textContent = 'Error al copiar';
-        setTimeout(function(){ msg.textContent=''; },3000);
-      });
-    },'image/png');
-  });
+}
+function copyToClipboard(){ requestExport('clipboard'); }
+function saveImage(){ requestExport('png'); }
+function exportPdf(){ requestExport('pdf'); }
+
+// Respaldo con html2canvas (solo fuera de la app de escritorio)
+function fallbackExport(mode){
+  var msg = document.getElementById('export-msg');
+  if(mode==='clipboard'){
+    if(!navigator.clipboard || !window.ClipboardItem){ msg.textContent='Tu navegador no soporta copiar imágenes'; return; }
+    msg.textContent='Copiando...';
+    capturarTarjeta(function(canvas){
+      canvas.toBlob(function(blob){
+        navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){
+          msg.textContent='Imagen copiada ✓'; setTimeout(function(){msg.textContent='';},3000);
+        }).catch(function(){ msg.textContent='Error al copiar'; });
+      },'image/png');
+    });
+  } else if(mode==='pdf'){
+    msg.textContent='Generando PDF...';
+    capturarTarjeta(function(canvas){
+      var imgData=canvas.toDataURL('image/jpeg',0.95);
+      var pdfW=595, pdfH=Math.round(canvas.height*pdfW/canvas.width);
+      var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{margin:0;padding:0;}@page{size:'+pdfW+'pt '+pdfH+'pt;margin:0;}img{width:100%;display:block;}</style></head><body><img src="'+imgData+'"></body></html>';
+      var win=window.open('','_blank'); win.document.write(html); win.document.close(); win.onload=function(){win.print();};
+      msg.textContent='PDF abierto ✓'; setTimeout(function(){msg.textContent='';},2500);
+    });
+  } else {
+    msg.textContent='Generando imagen...';
+    capturarTarjeta(function(canvas){
+      var a=document.createElement('a'); a.download=avisoFilename()+'.png'; a.href=canvas.toDataURL('image/png'); a.click();
+      msg.textContent='Imagen guardada ✓'; setTimeout(function(){msg.textContent='';},2500);
+    });
+  }
 }
 
-// ── EXPORT PDF ──
-function exportPdf(){
-  var msg = document.getElementById('export-msg');
-  msg.textContent = 'Generando PDF...';
-  capturarTarjeta(function(canvas){
-    var imgData = canvas.toDataURL('image/jpeg',0.95);
-    var w = canvas.width, h = canvas.height;
-    var pdfW = 595;
-    var pdfH = Math.round(h * pdfW / w);
-    var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">'+
-      '<style>*{margin:0;padding:0;box-sizing:border-box;}body{background:#fff;}'+
-      '@page{size:'+pdfW+'pt '+pdfH+'pt;margin:0;}'+
-      'img{width:100%;display:block;}</style></head><body>'+
-      '<img src="'+imgData+'"></body></html>';
-    var win = window.open('','_blank');
-    win.document.write(html);
-    win.document.close();
-    win.onload = function(){ win.print(); };
-    msg.textContent = 'PDF abierto ✓';
-    setTimeout(function(){ msg.textContent=''; },2500);
-  });
-}
+// Atajos: Ctrl/Cmd+Shift+C copiar · Ctrl/Cmd+S imagen · Ctrl/Cmd+P PDF
+document.addEventListener('keydown', function(e){
+  var mod = e.ctrlKey || e.metaKey;
+  if(!mod) return;
+  if(e.shiftKey && (e.key==='C'||e.key==='c')){ e.preventDefault(); copyToClipboard(); }
+  else if(e.key==='s'||e.key==='S'){ e.preventDefault(); saveImage(); }
+  else if(e.key==='p'||e.key==='P'){ e.preventDefault(); exportPdf(); }
+});
 
 // ── RESET SIZES ──
 function resetSizes(){
@@ -862,6 +867,9 @@ function loadSettings(){
       var el = document.getElementById(id);
       if(el && data[id] !== undefined) el.value = data[id];
     });
+    // Migración del rediseño: el color de nombre/DNI iba sobre cabecera oscura; ahora va en caja clara
+    var cn = document.getElementById('c-nombre'); if(cn && cn.value.toLowerCase()==='#ffffff') cn.value='#1a1814';
+    var cd = document.getElementById('c-dni'); if(cd && cd.value.toLowerCase()==='#9999bb') cd.value='#7a746c';
     // range labels
     ['f-size-name','f-size-amount','f-size-body'].forEach(function(id){
       var el = document.getElementById(id);

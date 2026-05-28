@@ -1,58 +1,150 @@
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, clipboard, dialog } = require('electron');
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
+
+let mainWin = null;
 
 function createWindow() {
-  const win = new BrowserWindow({
+  mainWin = new BrowserWindow({
     width: 1280,
     height: 860,
     minWidth: 960,
     minHeight: 640,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#15171c',
     title: 'notas asesoria',
     webPreferences: {
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      preload: path.join(__dirname, 'preload.js')
     }
   });
 
-  // El "Guardar PDF" de las herramientas usa window.open(...) + print().
-  // Permitimos esas ventanas y, cuando estén listas, abrimos el diálogo de impresión.
-  win.webContents.setWindowOpenHandler(() => {
-    return {
-      action: 'allow',
-      overrideBrowserWindowOptions: {
-        width: 720,
-        height: 900,
-        backgroundColor: '#ffffff',
-        autoHideMenuBar: true
-      }
-    };
-  });
+  // Fallback: si alguna herramienta usa window.open(...) (modo navegador), permitirlo.
+  mainWin.webContents.setWindowOpenHandler(() => ({
+    action: 'allow',
+    overrideBrowserWindowOptions: { width: 720, height: 900, backgroundColor: '#ffffff', autoHideMenuBar: true }
+  }));
 
-  win.loadFile('shell.html');
+  mainWin.loadFile('shell.html');
 }
 
-// Menú mínimo: sin barra de menús visible, pero conservando atajos de edición
-// (copiar/pegar/seleccionar) y recargar, que Windows necesita en los campos.
-Menu.setApplicationMenu(
-  Menu.buildFromTemplate([
-    {
-      label: 'Editar',
-      role: 'editMenu'
-    },
-    {
-      label: 'Ver',
-      submenu: [
-        { role: 'reload', label: 'Recargar' },
-        { role: 'resetZoom', label: 'Tamaño normal' },
-        { role: 'zoomIn', label: 'Aumentar' },
-        { role: 'zoomOut', label: 'Reducir' },
-        { type: 'separator' },
-        { role: 'togglefullscreen', label: 'Pantalla completa' }
-      ]
+// ── Construcción del HTML autocontenido de la tarjeta para el render nativo ──
+function buildCardDocument(cardHtml, css, scale) {
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' +
+    '*{box-sizing:border-box;}' +
+    'html,body{margin:0;padding:0;background:#ffffff;}' +
+    css +
+    // Aplanar la tarjeta para la captura (sin bordes/sombra/radio que dejen márgenes raros)
+    '#preview-card{border-radius:0 !important;border:none !important;box-shadow:none !important;margin:0 !important;}' +
+    '</style></head><body style="zoom:' + scale + ';">' +
+    '<div style="display:inline-block;background:#ffffff;">' + cardHtml + '</div>' +
+    '</body></html>';
+}
+
+async function renderOffscreen(html, W, H) {
+  const win = new BrowserWindow({
+    show: false,
+    width: Math.max(50, W),
+    height: Math.max(50, H),
+    useContentSize: true,
+    webPreferences: { offscreen: true, contextIsolation: true, nodeIntegration: false }
+  });
+  const tmp = path.join(os.tmpdir(), 'aviso-render-' + Date.now() + '.html');
+  fs.writeFileSync(tmp, html, 'utf8');
+  try {
+    await win.loadFile(tmp);
+    // Esperar a que las fuentes estén listas y a un par de frames de pintado.
+    await win.webContents.executeJavaScript(
+      '(document.fonts&&document.fonts.ready)?document.fonts.ready.then(function(){return 0;}):0'
+    ).catch(function(){});
+    await new Promise(function(r){ setTimeout(r, 300); });
+    return win;
+  } catch (e) {
+    win.destroy();
+    fs.unlink(tmp, function(){});
+    throw e;
+  } finally {
+    // Limpiar el temporal poco después (ya cargado).
+    setTimeout(function(){ fs.unlink(tmp, function(){}); }, 4000);
+  }
+}
+
+// ── Handler de exportación ──
+// payload: { mode:'clipboard'|'png'|'jpg'|'pdf', cardHtml, css, width, height, filename }
+ipcMain.handle('aviso-export', async (evt, p) => {
+  try {
+    const mode = p.mode;
+    const width = Math.max(1, Math.ceil(p.width || 430));
+    const height = Math.max(1, Math.ceil(p.height || 600));
+
+    if (mode === 'pdf') {
+      // PDF: render a escala natural; printToPDF da texto vectorial nítido.
+      const win = await renderOffscreen(buildCardDocument(p.cardHtml, p.css, 1), width, height);
+      try {
+        const micron = function (px) { return Math.round(px / 96 * 25400); };
+        const data = await win.webContents.printToPDF({
+          printBackground: true,
+          margins: { top: 0, bottom: 0, left: 0, right: 0 },
+          pageSize: { width: micron(width), height: micron(height) }
+        });
+        const r = await dialog.showSaveDialog(mainWin, {
+          defaultPath: path.join(app.getPath('documents'), (p.filename || 'aviso') + '.pdf'),
+          filters: [{ name: 'PDF', extensions: ['pdf'] }]
+        });
+        if (r.canceled) return { ok: true, action: 'canceled' };
+        fs.writeFileSync(r.filePath, data);
+        return { ok: true, action: 'saved', path: r.filePath };
+      } finally { win.destroy(); }
     }
-  ])
-);
+
+    // Imagen (clipboard / png / jpg): render a 3× para máxima nitidez.
+    const scale = 3;
+    const win = await renderOffscreen(
+      buildCardDocument(p.cardHtml, p.css, scale),
+      Math.ceil(width * scale),
+      Math.ceil(height * scale)
+    );
+    try {
+      const image = await win.webContents.capturePage();
+      if (image.isEmpty()) return { ok: false, error: 'captura vacía' };
+
+      if (mode === 'clipboard') {
+        clipboard.writeImage(image);
+        const sz = image.getSize();
+        return { ok: true, action: 'copied', w: sz.width, h: sz.height };
+      }
+
+      const ext = mode === 'jpg' ? 'jpg' : 'png';
+      const buf = ext === 'jpg' ? image.toJPEG(95) : image.toPNG();
+      const r = await dialog.showSaveDialog(mainWin, {
+        defaultPath: path.join(app.getPath('documents'), (p.filename || 'aviso') + '.' + ext),
+        filters: [{ name: ext.toUpperCase(), extensions: [ext] }]
+      });
+      if (r.canceled) return { ok: true, action: 'canceled' };
+      fs.writeFileSync(r.filePath, buf);
+      return { ok: true, action: 'saved', path: r.filePath };
+    } finally { win.destroy(); }
+  } catch (e) {
+    return { ok: false, error: String(e && e.message ? e.message : e) };
+  }
+});
+
+// Menú: sin barra visible, pero conservando atajos de edición y vista.
+Menu.setApplicationMenu(Menu.buildFromTemplate([
+  { label: 'Editar', role: 'editMenu' },
+  {
+    label: 'Ver',
+    submenu: [
+      { role: 'reload', label: 'Recargar' },
+      { role: 'resetZoom', label: 'Tamaño normal' },
+      { role: 'zoomIn', label: 'Aumentar' },
+      { role: 'zoomOut', label: 'Reducir' },
+      { type: 'separator' },
+      { role: 'togglefullscreen', label: 'Pantalla completa' }
+    ]
+  }
+]));
 
 app.whenReady().then(() => {
   createWindow();
