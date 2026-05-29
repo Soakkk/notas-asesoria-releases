@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, clipboard, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, clipboard, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -125,6 +125,47 @@ ipcMain.handle('aviso-export', async (evt, p) => {
       fs.writeFileSync(r.filePath, buf);
       return { ok: true, action: 'saved', path: r.filePath };
     } finally { win.destroy(); }
+  } catch (e) {
+    return { ok: false, error: String(e && e.message ? e.message : e) };
+  }
+});
+
+// Abrir un enlace externo (WhatsApp, web) en el navegador / app por defecto.
+ipcMain.handle('aviso-open-external', async (evt, url) => {
+  try {
+    if (!/^https?:\/\//i.test(url)) return { ok: false, error: 'url no permitida' };
+    await shell.openExternal(url);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: String(e && e.message ? e.message : e) };
+  }
+});
+
+// Guardar la copia de seguridad de la configuración como archivo .json.
+ipcMain.handle('aviso-save-json', async (evt, p) => {
+  try {
+    const r = await dialog.showSaveDialog(mainWin, {
+      defaultPath: path.join(app.getPath('documents'), (p.defaultName || 'notas-asesoria-config') + '.json'),
+      filters: [{ name: 'Copia de seguridad', extensions: ['json'] }]
+    });
+    if (r.canceled) return { ok: true, action: 'canceled' };
+    fs.writeFileSync(r.filePath, p.content, 'utf8');
+    return { ok: true, action: 'saved', path: r.filePath };
+  } catch (e) {
+    return { ok: false, error: String(e && e.message ? e.message : e) };
+  }
+});
+
+// Leer un archivo de copia de seguridad .json.
+ipcMain.handle('aviso-open-json', async () => {
+  try {
+    const r = await dialog.showOpenDialog(mainWin, {
+      properties: ['openFile'],
+      filters: [{ name: 'Copia de seguridad', extensions: ['json'] }]
+    });
+    if (r.canceled || !r.filePaths.length) return { ok: true, action: 'canceled' };
+    const content = fs.readFileSync(r.filePaths[0], 'utf8');
+    return { ok: true, action: 'read', content: content };
   } catch (e) {
     return { ok: false, error: String(e && e.message ? e.message : e) };
   }

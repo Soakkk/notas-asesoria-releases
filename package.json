@@ -1,7 +1,7 @@
 {
   "name": "notas-asesoria",
   "productName": "notas asesoria",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Herramientas de gestoría: Resultado IRPF y Honorarios",
   "author": "Asesoría",
   "main": "main.js",

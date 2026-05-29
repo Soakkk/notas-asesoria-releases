@@ -63,6 +63,16 @@
   .nav-btn.active{background:var(--accent-soft);border-color:#2f4d75;color:#dbe9ff;font-weight:600;}
   .nav-btn .ic{font-size:16px;line-height:1;width:18px;text-align:center;}
 
+  .side-config{margin-top:22px;display:flex;flex-direction:column;gap:5px;}
+  .mini-btn{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+    background:transparent;border:1px solid var(--border);color:var(--muted);
+    font-size:12px;font-family:inherit;padding:8px 11px;border-radius:8px;cursor:pointer;
+    transition:background .12s,color .12s,border-color .12s;
+  }
+  .mini-btn:hover{background:var(--panel-2);color:var(--text);border-color:#3a414d;}
+  .mini-btn .ic{font-size:14px;width:16px;text-align:center;}
+
   .spacer{flex:1;}
   .side-foot{font-size:10px;color:var(--faint);padding:10px;line-height:1.6;border-top:1px solid var(--border);}
   .side-foot kbd{
@@ -110,11 +120,17 @@
         </button>
       </nav>
 
+      <div class="side-config">
+        <span class="nav-label">Configuración</span>
+        <button class="mini-btn" id="btn-backup"><span class="ic">💾</span> Copia de seguridad</button>
+        <button class="mini-btn" id="btn-restore"><span class="ic">↺</span> Restaurar copia</button>
+      </div>
+
       <div class="spacer"></div>
       <div class="side-foot">
         Atajos: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copiar ·
         <kbd>Ctrl</kbd>+<kbd>S</kbd> imagen · <kbd>Ctrl</kbd>+<kbd>P</kbd> PDF<br>
-        La configuración se guarda en este equipo · v1.1.0
+        La configuración se guarda en este equipo · v1.2.0
       </div>
     </aside>
 
@@ -156,33 +172,32 @@
     }
 
     function activePane() { return document.querySelector('.pane.active'); }
+    function paneOf(source) {
+      var found = null;
+      panes.forEach(function (f) { if (f.contentWindow === source) found = f; });
+      return found;
+    }
 
-    // ── Orquestación de la exportación nativa ──
-    // El iframe pide exportar; el shell lee la tarjeta y delega en el proceso principal (preload).
-    function doExport(iframe, mode, filename) {
+    // Construye el payload de exportación leyendo la tarjeta del iframe y llama al proceso principal.
+    function runExport(iframe, mode, filename) {
       if (!iframe) iframe = activePane();
-      if (!window.exportAPI) {
-        setStatus('La exportación nativa no está disponible en esta ventana.', 'err');
-        return;
-      }
+      if (!window.exportAPI) return Promise.resolve({ ok: false, error: 'exportación no disponible' });
       var doc = iframe.contentDocument;
       var card = doc && doc.getElementById('preview-card');
-      if (!card) { setStatus('No hay ningún aviso para exportar.', 'err'); return; }
-
+      if (!card) return Promise.resolve({ ok: false, error: 'no hay aviso' });
       var rect = card.getBoundingClientRect();
       var css = '';
       doc.querySelectorAll('style').forEach(function (s) { css += s.textContent + '\n'; });
+      return window.exportAPI.run({
+        mode: mode, cardHtml: card.outerHTML, css: css,
+        width: rect.width, height: rect.height, filename: filename || 'aviso'
+      });
+    }
 
+    // ── Exportar (imagen / PDF / portapapeles) ──
+    function doExport(iframe, mode, filename) {
       setStatus(mode === 'pdf' ? 'Generando PDF…' : mode === 'clipboard' ? 'Copiando imagen…' : 'Generando imagen…', 'busy');
-
-      window.exportAPI.run({
-        mode: mode,
-        cardHtml: card.outerHTML,
-        css: css,
-        width: rect.width,
-        height: rect.height,
-        filename: filename || 'aviso'
-      }).then(function (r) {
+      runExport(iframe, mode, filename).then(function (r) {
         if (!r || !r.ok) { setStatus('No se pudo exportar' + (r && r.error ? ': ' + r.error : ''), 'err'); return; }
         if (r.action === 'copied') setStatus('Imagen copiada ✓  ya puedes pegarla con Ctrl+V', 'ok');
         else if (r.action === 'saved') setStatus('Guardado ✓  ' + r.path, 'ok');
@@ -190,18 +205,76 @@
       }).catch(function (err) { setStatus('Error al exportar: ' + err, 'err'); });
     }
 
-    // Mensajes desde las herramientas (botones de export y atajos dentro del iframe)
+    // ── Enviar por WhatsApp: copia la imagen y abre el chat del cliente ──
+    function doWhatsApp(iframe, data) {
+      setStatus('Preparando imagen para WhatsApp…', 'busy');
+      runExport(iframe, 'clipboard', data.filename).then(function (r) {
+        if (!r || !r.ok) { setStatus('No se pudo preparar la imagen' + (r && r.error ? ': ' + r.error : ''), 'err'); return; }
+        var url = data.phone ? 'https://wa.me/' + data.phone : 'https://web.whatsapp.com/';
+        window.exportAPI.openExternal(url);
+        setStatus('Imagen copiada ✓  pégala en el chat con Ctrl+V y envía', 'ok');
+      }).catch(function (err) { setStatus('Error: ' + err, 'err'); });
+    }
+
+    // Mensajes desde las herramientas (export, whatsapp, status)
     window.addEventListener('message', function (e) {
       var data = e.data || {};
       if (data.source !== 'aviso-tool') return;
-      if (data.type === 'export') {
-        var iframe = null;
-        panes.forEach(function (f) { if (f.contentWindow === e.source) iframe = f; });
-        doExport(iframe, data.mode, data.filename);
-      } else if (data.type === 'status') {
-        setStatus(data.msg, data.kind);
-      }
+      if (data.type === 'export') doExport(paneOf(e.source), data.mode, data.filename);
+      else if (data.type === 'whatsapp') doWhatsApp(paneOf(e.source) || activePane(), data);
+      else if (data.type === 'status') setStatus(data.msg, data.kind);
     });
+
+    // ── Copia de seguridad de la configuración ──
+    function collectSettings() {
+      return new Promise(function (resolve) {
+        var result = {}, pending = panes.length, done = false;
+        function finish() { if (!done) { done = true; window.removeEventListener('message', handler); resolve(result); } }
+        function handler(e) {
+          var d = e.data || {};
+          if (d.source === 'aviso-tool' && d.type === 'settings-data') {
+            result[d.tool] = d.data;
+            if (--pending <= 0) finish();
+          }
+        }
+        window.addEventListener('message', handler);
+        panes.forEach(function (f) { try { f.contentWindow.postMessage({ cmd: 'get-settings' }, '*'); } catch (e) {} });
+        setTimeout(finish, 900);
+      });
+    }
+
+    function backupConfig() {
+      if (!window.exportAPI) { setStatus('No disponible en esta ventana.', 'err'); return; }
+      setStatus('Preparando copia de seguridad…', 'busy');
+      collectSettings().then(function (s) {
+        var payload = JSON.stringify({ app: 'notas-asesoria', version: '1.2.0', date: new Date().toISOString(), settings: s }, null, 2);
+        var name = 'notas-asesoria-config-' + new Date().toISOString().slice(0, 10);
+        window.exportAPI.saveJSON(name, payload).then(function (r) {
+          if (!r || !r.ok) { setStatus('No se pudo guardar la copia' + (r && r.error ? ': ' + r.error : ''), 'err'); return; }
+          if (r.action === 'saved') setStatus('Copia de seguridad guardada ✓  ' + r.path, 'ok');
+          else setStatus('Listo');
+        });
+      });
+    }
+
+    function restoreConfig() {
+      if (!window.exportAPI) { setStatus('No disponible en esta ventana.', 'err'); return; }
+      if (!window.confirm('Restaurar una copia sustituirá la configuración actual de este equipo (datos de la gestoría, precios y diseño). ¿Continuar?')) return;
+      window.exportAPI.openJSON().then(function (r) {
+        if (!r || !r.ok) { setStatus('No se pudo leer el archivo' + (r && r.error ? ': ' + r.error : ''), 'err'); return; }
+        if (r.action === 'canceled') { setStatus('Listo'); return; }
+        var obj;
+        try { obj = JSON.parse(r.content); } catch (e) { setStatus('El archivo no es una copia válida.', 'err'); return; }
+        if (!obj || obj.app !== 'notas-asesoria' || !obj.settings) { setStatus('Ese archivo no es una copia de notas asesoria.', 'err'); return; }
+        panes.forEach(function (f) {
+          try { f.contentWindow.postMessage({ cmd: 'set-settings', tool: f.id, data: obj.settings[f.id] }, '*'); } catch (e) {}
+        });
+        setStatus('Configuración restaurada ✓', 'ok');
+      });
+    }
+
+    document.getElementById('btn-backup').addEventListener('click', backupConfig);
+    document.getElementById('btn-restore').addEventListener('click', restoreConfig);
 
     // Atajos a nivel de shell (por si el foco está fuera del iframe)
     document.addEventListener('keydown', function (e) {

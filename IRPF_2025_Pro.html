@@ -53,7 +53,10 @@ body {
 .export-jpg { background: #f0f0f0; color: #111; }
 .export-pdf { background: #1e3a5f; color: #a8c8f0; border: 1px solid #2a4a70; }
 .export-copy { background: #1e4a2e; color: #5adf8a; border: 1px solid #2a5a3a; }
+.export-wa { background: #103a24; color: #4adf7a; border: 1px solid #1e6b3e; }
 #export-msg { font-size: 11px; color: #555; align-self: center; }
+
+.warn { font-size: 10px; color: #ff9a9a; margin: 1px 0 5px 88px; line-height: 1.3; display: none; }
 
 /* ── LAYOUT ── */
 .workspace {
@@ -253,6 +256,7 @@ body {
   <button class="tab-btn" onclick="switchTab('asesoria',this)">Gestoría</button>
   <div class="topbar-right">
     <span id="export-msg"></span>
+    <button class="export-btn export-wa" onclick="sendWhatsApp()" title="Copiar imagen y abrir WhatsApp del cliente">WhatsApp</button>
     <button class="export-btn export-copy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
     <button class="export-btn export-jpg" onclick="saveImage()">Guardar imagen</button>
     <button class="export-btn export-pdf" onclick="exportPdf()">Guardar PDF</button>
@@ -271,6 +275,8 @@ body {
       <p class="sec-title">Declarante principal</p>
       <div class="field"><label>Nombre</label><input type="text" id="f-nombre" placeholder="Nombre y apellidos" oninput="render()"></div>
       <div class="field"><label>DNI</label><input type="text" id="f-dni" placeholder="00000000X" oninput="render()"></div>
+      <p class="warn" id="warn-dni"></p>
+      <div class="field"><label>WhatsApp</label><input type="text" id="f-tel" placeholder="612 345 678 (para enviar)"></div>
     </div>
 
     <div class="sec">
@@ -282,6 +288,7 @@ body {
       <div id="sec-conyuge" style="display:none;">
         <div class="field"><label>Cónyuge</label><input type="text" id="f-conyuge" placeholder="Nombre y apellidos" oninput="render()"></div>
         <div class="field"><label>DNI cónyuge</label><input type="text" id="f-dni2" placeholder="00000000X" oninput="render()"></div>
+        <p class="warn" id="warn-dni2"></p>
       </div>
     </div>
 
@@ -296,6 +303,7 @@ body {
       </div>
       <div class="field"><label>Importe (€)</label><input type="text" id="f-importe" placeholder="0,00 o -1.156,80" oninput="render()"></div>
       <div class="field"><label>IBAN</label><input type="text" id="f-iban" placeholder="ES00 0000 0000 0000" oninput="render()"></div>
+      <p class="warn" id="warn-iban"></p>
     </div>
 
     <div class="sec" id="sec-plazos">
@@ -748,6 +756,8 @@ function render(){
       '</div>'+
     '</div>'+
     asesoriaHtml;
+
+  runValidations();
 }
 
 // ── EXPORT JPG ──
@@ -821,6 +831,59 @@ document.addEventListener('keydown', function(e){
   if(e.shiftKey && (e.key==='C'||e.key==='c')){ e.preventDefault(); copyToClipboard(); }
   else if(e.key==='s'||e.key==='S'){ e.preventDefault(); saveImage(); }
   else if(e.key==='p'||e.key==='P'){ e.preventDefault(); exportPdf(); }
+});
+
+// ── Validación de datos (avisos suaves, no bloquean) ──
+function setWarn(id, msg){
+  var el=document.getElementById(id); if(!el) return;
+  if(msg){ el.textContent='⚠ '+msg; el.style.display='block'; }
+  else { el.style.display='none'; }
+}
+function validaDniNie(v){
+  v=String(v).toUpperCase().replace(/[\s-]/g,'');
+  var L='TRWAGMYFPDXBNJZSQVHLCKE';
+  var m=v.match(/^([XYZ])(\d{7})([A-Z])$/);
+  if(m){ var n=({X:'0',Y:'1',Z:'2'})[m[1]]+m[2]; return L.charAt(parseInt(n,10)%23)===m[3]; }
+  m=v.match(/^(\d{8})([A-Z])$/);
+  if(m){ return L.charAt(parseInt(m[1],10)%23)===m[2]; }
+  return false;
+}
+function validaIban(v){
+  v=String(v).toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(!/^ES\d{22}$/.test(v)) return false;
+  var s=v.slice(4)+v.slice(0,4), num='';
+  for(var i=0;i<s.length;i++){ var c=s.charAt(i); num+=(c>='A'&&c<='Z')?(c.charCodeAt(0)-55):c; }
+  var rem=0; for(var j=0;j<num.length;j++){ rem=(rem*10+(num.charCodeAt(j)-48))%97; }
+  return rem===1;
+}
+function runValidations(){
+  var dni=gv('f-dni'); setWarn('warn-dni',(dni&&!validaDniNie(dni))?'La letra del DNI/NIE no coincide':'');
+  var dni2=gv('f-dni2'); setWarn('warn-dni2',(dni2&&!validaDniNie(dni2))?'La letra del DNI/NIE no coincide':'');
+  var iban=gv('f-iban'); setWarn('warn-iban',(iban&&!validaIban(iban))?'El IBAN no parece válido (revisa los dígitos)':'');
+}
+
+// ── Enviar por WhatsApp: copia la imagen y abre el chat del cliente ──
+function normalizePhone(p){
+  if(!p) return '';
+  var d=String(p).replace(/[^0-9]/g,'');
+  if(d.length===9 && /^[679]/.test(d)) d='34'+d;
+  return d;
+}
+function sendWhatsApp(){
+  if(!inApp()){ document.getElementById('export-msg').textContent='Disponible en la app de escritorio'; return; }
+  window.parent.postMessage({source:'aviso-tool', type:'whatsapp', filename:avisoFilename(), phone:normalizePhone(gv('f-tel'))}, '*');
+}
+
+// ── Comandos del shell: copia de seguridad de la configuración ──
+window.addEventListener('message', function(e){
+  var d=e.data||{};
+  if(d.cmd==='get-settings'){
+    saveSettings();
+    window.parent.postMessage({source:'aviso-tool', type:'settings-data', tool:'irpf', data:localStorage.getItem('irpf_settings')}, '*');
+  } else if(d.cmd==='set-settings'){
+    if(typeof d.data==='string'){ try{ localStorage.setItem('irpf_settings', d.data); }catch(err){} }
+    location.reload();
+  }
 });
 
 // ── RESET SIZES ──

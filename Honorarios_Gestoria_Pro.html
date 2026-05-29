@@ -32,7 +32,10 @@ body{
 .xjpg{background:#f0f0f0;color:#111;}
 .xpdf{background:#1e3a5f;color:#a8c8f0;border:1px solid #2a4a70;}
 .xcopy{background:#1e4a2e;color:#5adf8a;border:1px solid #2a5a3a;}
+.xwa{background:#103a24;color:#4adf7a;border:1px solid #1e6b3e;}
 #xmsg{font-size:11px;color:#444;}
+
+.warn{font-size:10px;color:#ff9a9a;margin:1px 0 5px 90px;line-height:1.3;display:none;}
 
 /* LAYOUT */
 .workspace{display:flex;flex:1;height:calc(100vh - 48px);overflow:hidden;}
@@ -242,6 +245,7 @@ body{
   <button class="tab-btn" onclick="switchTab('asesoria',this)">Gestoría</button>
   <div class="topbar-right">
     <span id="xmsg"></span>
+    <button class="xbtn xwa" onclick="sendWhatsApp()" title="Copiar imagen y abrir WhatsApp del cliente">WhatsApp</button>
     <button class="xbtn xcopy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
     <button class="xbtn xjpg" onclick="saveImage()">Guardar imagen</button>
     <button class="xbtn xpdf" onclick="exportPdf()">Guardar PDF</button>
@@ -257,11 +261,14 @@ body{
     <p class="sec-title">Datos del cliente</p>
     <div class="field"><label>Nombre</label><input type="text" id="cl-nombre" placeholder="Nombre y apellidos" oninput="render()"></div>
     <div class="field"><label>DNI / CIF</label><input type="text" id="cl-dni" placeholder="00000000X" oninput="render()"></div>
+    <p class="warn" id="warn-cldni"></p>
     <div class="field"><label>Dirección</label><input type="text" id="cl-dir" placeholder="Calle, número, ciudad" oninput="render()"></div>
+    <div class="field"><label>WhatsApp</label><input type="text" id="cl-tel" placeholder="612 345 678 (para enviar)"></div>
   </div>
   <div class="sec">
     <p class="sec-title">Pago</p>
     <div class="field"><label>IBAN cobro</label><input type="text" id="cl-iban" placeholder="ES00 0000 0000 0000" oninput="render()"></div>
+    <p class="warn" id="warn-cliban"></p>
     <div class="field"><label>Cargo / fecha</label><input type="text" id="cl-venc" placeholder="Ej: Primera quincena de junio" value="Al recibir" oninput="render()"></div>
     <div style="display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 0 92px;">
       <button class="venc-chip" onclick="setVenc('Al recibir')">Al recibir</button>
@@ -439,6 +446,7 @@ body{
     <p class="sec-title">Datos de la gestoría</p>
     <div class="field"><label>Nombre</label><input type="text" id="a-nombre" placeholder="Tu Gestoría S.L." oninput="render()"></div>
     <div class="field"><label>NIF</label><input type="text" id="a-nif" placeholder="B00000000" oninput="render()"></div>
+    <p class="warn" id="warn-anif"></p>
     <div class="field"><label>Dirección</label><input type="text" id="a-dir" placeholder="Calle, número, ciudad" oninput="render()"></div>
     <div class="field"><label>Teléfono</label><input type="text" id="a-tel" placeholder="000 000 000" oninput="render()"></div>
     <div class="field"><label>Email</label><input type="text" id="a-email" placeholder="info@gestoria.es" oninput="render()"></div>
@@ -911,6 +919,8 @@ function render(){
       notaHtml+
     '</div>'+
     footerHtml;
+
+  runValidations();
 }
 
 function setVenc(txt){
@@ -1103,6 +1113,69 @@ document.addEventListener('keydown', function(e){
   if(e.shiftKey && (e.key==='C'||e.key==='c')){ e.preventDefault(); copyToClipboard(); }
   else if(e.key==='s'||e.key==='S'){ e.preventDefault(); saveImage(); }
   else if(e.key==='p'||e.key==='P'){ e.preventDefault(); exportPdf(); }
+});
+
+// ── Validación de datos (avisos suaves, no bloquean) ──
+function setWarn(id, msg){
+  var el=document.getElementById(id); if(!el) return;
+  if(msg){ el.textContent='⚠ '+msg; el.style.display='block'; }
+  else { el.style.display='none'; }
+}
+function validaDniNie(v){
+  v=String(v).toUpperCase().replace(/[\s-]/g,'');
+  var L='TRWAGMYFPDXBNJZSQVHLCKE';
+  var m=v.match(/^([XYZ])(\d{7})([A-Z])$/);
+  if(m){ var n=({X:'0',Y:'1',Z:'2'})[m[1]]+m[2]; return L.charAt(parseInt(n,10)%23)===m[3]; }
+  m=v.match(/^(\d{8})([A-Z])$/);
+  if(m){ return L.charAt(parseInt(m[1],10)%23)===m[2]; }
+  return false;
+}
+function validaCif(v){
+  v=String(v).toUpperCase().replace(/[\s-]/g,'');
+  var m=v.match(/^([ABCDEFGHJNPQRSUVW])(\d{7})([0-9A-J])$/);
+  if(!m) return false;
+  var d=m[2], ctrl=m[3], sum=0;
+  for(var i=0;i<7;i++){ var n=parseInt(d.charAt(i),10); if(i%2===0){ n*=2; if(n>9) n-=9; } sum+=n; }
+  var e=(10-(sum%10))%10;
+  return ctrl===String(e) || ctrl==='JABCDEFGHI'.charAt(e);
+}
+function validaNif(v){ return validaDniNie(v) || validaCif(v); }
+function validaIban(v){
+  v=String(v).toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(!/^ES\d{22}$/.test(v)) return false;
+  var s=v.slice(4)+v.slice(0,4), num='';
+  for(var i=0;i<s.length;i++){ var c=s.charAt(i); num+=(c>='A'&&c<='Z')?(c.charCodeAt(0)-55):c; }
+  var rem=0; for(var j=0;j<num.length;j++){ rem=(rem*10+(num.charCodeAt(j)-48))%97; }
+  return rem===1;
+}
+function runValidations(){
+  var cd=gv('cl-dni'); setWarn('warn-cldni',(cd&&!validaNif(cd))?'DNI/NIE/CIF: el dígito de control no coincide':'');
+  var ib=gv('cl-iban'); setWarn('warn-cliban',(ib&&!validaIban(ib))?'El IBAN no parece válido (revisa los dígitos)':'');
+  var an=gv('a-nif'); setWarn('warn-anif',(an&&!validaNif(an))?'NIF/CIF: el dígito de control no coincide':'');
+}
+
+// ── Enviar por WhatsApp: copia la imagen y abre el chat del cliente ──
+function normalizePhone(p){
+  if(!p) return '';
+  var d=String(p).replace(/[^0-9]/g,'');
+  if(d.length===9 && /^[679]/.test(d)) d='34'+d;
+  return d;
+}
+function sendWhatsApp(){
+  if(!inApp()){ document.getElementById('xmsg').textContent='Disponible en la app de escritorio'; return; }
+  window.parent.postMessage({source:'aviso-tool', type:'whatsapp', filename:avisoFilename(), phone:normalizePhone(gv('cl-tel'))}, '*');
+}
+
+// ── Comandos del shell: copia de seguridad de la configuración ──
+window.addEventListener('message', function(e){
+  var d=e.data||{};
+  if(d.cmd==='get-settings'){
+    saveSettings();
+    window.parent.postMessage({source:'aviso-tool', type:'settings-data', tool:'hon', data:localStorage.getItem('hon_settings')}, '*');
+  } else if(d.cmd==='set-settings'){
+    if(typeof d.data==='string'){ try{ localStorage.setItem('hon_settings', d.data); }catch(err){} }
+    location.reload();
+  }
 });
 
 // ── INIT ──
