@@ -186,6 +186,7 @@ body{
 /* ── AVISO UNIFICADO (clases compartidas con IRPF) ── */
 .av-head{padding:1.5rem 1.5rem 1.4rem;text-align:center;}
 .av-brand{font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.62);margin-bottom:10px;}
+.av-tagline{font-size:9px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.38);margin:-7px 0 10px;}
 .av-title{font-weight:600;color:#fff;line-height:1.15;}
 .av-meta{font-size:12px;color:rgba(255,255,255,0.55);margin-top:8px;letter-spacing:0.02em;}
 .av-to{background:#f7f5f1;border:1px solid #e8e3da;border-radius:10px;padding:0.85rem 1.05rem;margin-bottom:1.1rem;}
@@ -343,7 +344,9 @@ body{
       </select>
     </div>
     <div class="field"><label>Número</label><input type="text" id="doc-num" placeholder="2026/0001" oninput="render()"></div>
-    <button onclick="generarNumero()" style="font-size:11px;color:#5ad0ff;background:transparent;border:1px solid #2a5a7a;border-radius:5px;padding:5px 10px;cursor:pointer;margin:2px 0 6px 90px;">🎲 Generar nº automático</button>
+    <div class="field"><label>Próximo nº</label><input type="number" id="seq-next" min="1" step="1" value="1" title="Número por el que empieza tu numeración. Ponlo donde quieras (ej. 143) y la app irá sumando 1 en cada documento que emitas." onchange="onSeqNextChange()"></div>
+    <button onclick="usarNumeroCorrelativo()" style="font-size:11px;color:#5ad0ff;background:transparent;border:1px solid #2a5a7a;border-radius:5px;padding:5px 10px;cursor:pointer;margin:2px 0 4px 90px;">Poner nº correlativo</button>
+    <p style="font-size:10px;color:#3a3a3a;margin:0 0 8px 90px;line-height:1.5;">Correlativo automático: avanza solo al exportar. El año sale de la fecha del equipo.</p>
     <div class="field"><label>Fecha</label><input type="text" id="doc-fecha" oninput="render()"></div>
   </div>
   <div class="sec">
@@ -902,8 +905,10 @@ function render(){
   var footerParts = [];
   if(aNombre) footerParts.push('<strong style="color:rgba(255,255,255,.75);font-weight:600;">'+aNombre+'</strong>');
   if(aNif) footerParts.push('NIF '+aNif);
+  if(aDir) footerParts.push(aDir);
   if(aTel) footerParts.push(aTel);
   if(aEmail) footerParts.push(aEmail);
+  if(aWeb) footerParts.push(aWeb);
   var footerHtml = footerParts.length
     ? '<div class="card-footer" style="background:'+hdr+';">'+footerParts.join(' &nbsp;·&nbsp; ')+'</div>'
     : '';
@@ -911,7 +916,8 @@ function render(){
   document.getElementById('preview-card').innerHTML =
     '<div class="av-head" style="background:'+hdr+';">'+
       (aNombre
-        ? '<p class="av-brand" style="font-family:'+font+';">'+aNombre+'</p>'
+        ? '<p class="av-brand" style="font-family:'+font+';">'+aNombre+'</p>'+
+          (txtSubtitulo ? '<p class="av-tagline" style="font-family:'+font+';">'+txtSubtitulo+'</p>' : '')
         : (txtSubtitulo ? '<p class="av-brand" style="font-family:'+font+';">'+txtSubtitulo+'</p>' : ''))+
       '<p class="av-title" style="font-size:'+szTitle+';font-family:'+font+';">'+label+'</p>'+
       '<p class="av-meta" style="font-family:'+font+';">'+(tipo==='presupuesto'?'Presup. ':tipo==='factura'?'Fra. ':'Ref. ')+num+'  ·  '+fecha+'</p>'+
@@ -962,26 +968,64 @@ function switchTab(name, btn){
 // ── DATE ──
 function hoy(){
   var d=new Date();
-  return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+  var dd=String(d.getDate()).padStart(2,'0');
+  var mm=String(d.getMonth()+1).padStart(2,'0');
+  return dd+'/'+mm+'/'+d.getFullYear();
 }
 
-// ── NÚMERO DE DOCUMENTO ──
-// Genera un número con apariencia correlativa: AÑO/NNNN
-// Basado en el día del año para que parezca secuencial y coherente,
-// con un pequeño componente aleatorio para que no se repita.
-function generarNumero(){
-  var d = new Date();
-  var year = d.getFullYear();
-  // Día del año (1-366)
-  var inicioAno = new Date(year, 0, 0);
-  var diff = d - inicioAno;
-  var diaDelAno = Math.floor(diff / (1000 * 60 * 60 * 24));
-  // Número base que crece a lo largo del año (parece correlativo)
-  // ~ entre 3 y 8 documentos por día de media
-  var base = diaDelAno * 4 + Math.floor(Math.random() * 4) + 1;
-  var num = String(base).padStart(4, '0');
-  document.getElementById('doc-num').value = year + '/' + num;
+// ── NÚMERO DE DOCUMENTO (correlativo real) ──
+// Contador secuencial guardado en este equipo (clave 'hon_seq').
+// El año se toma SIEMPRE de la fecha del sistema (Windows): formato AÑO/NNNN.
+// El usuario fija "Próximo nº" para no empezar desde el 1 (que delataría que acaba de empezar).
+// El número solo avanza al EXPORTAR un documento, así que abrir la app no gasta números.
+var seq = loadSeq();
+var seqConsumePending = false;
+
+function loadSeq(){
+  var sysYear = new Date().getFullYear();
+  var s = {year: sysYear, next: 1};
+  try {
+    var r = localStorage.getItem('hon_seq');
+    if(r){ var p = JSON.parse(r); if(p && p.next){ s.year = p.year || sysYear; s.next = parseInt(p.next,10) || 1; } }
+  } catch(e){}
+  // Cambio de año (nueva campaña): la numeración reinicia en 1, como es habitual en facturación.
+  if(s.year < sysYear){ s.year = sysYear; s.next = 1; }
+  else { s.year = sysYear; } // mantener el año siempre al del sistema
+  return s;
+}
+function saveSeq(){ try { localStorage.setItem('hon_seq', JSON.stringify(seq)); } catch(e){} }
+function fmtSeqNum(){ return seq.year + '/' + String(Math.max(1, seq.next)).padStart(4,'0'); }
+function refreshSeqField(){ var f=document.getElementById('seq-next'); if(f) f.value = seq.next; }
+
+// Pone el siguiente número correlativo en el documento (todavía no lo gasta).
+function usarNumeroCorrelativo(){
+  document.getElementById('doc-num').value = fmtSeqNum();
   render();
+}
+// El usuario ajusta el punto de partida desde el campo "Próximo nº".
+function onSeqNextChange(){
+  var v = parseInt(document.getElementById('seq-next').value,10);
+  seq.next = (isNaN(v) || v < 1) ? 1 : v;
+  saveSeq();
+  usarNumeroCorrelativo();
+}
+// Avanza el contador tras emitir un documento (se llama al exportar).
+function avanzarNumero(){
+  seq.next = Math.max(1, seq.next) + 1;
+  saveSeq();
+  refreshSeqField();
+  // Deja preparado el siguiente número para el próximo documento.
+  document.getElementById('doc-num').value = fmtSeqNum();
+  render();
+}
+// Programa el avance solo si el número mostrado es el correlativo esperado
+// (si el usuario escribió un número a mano, no se toca el contador).
+function scheduleAvanzarNumero(){
+  if(seqConsumePending) return;
+  if(gv('doc-num') !== fmtSeqNum()) return;
+  seqConsumePending = true;
+  // Pequeña espera para que la captura use el número actual antes de avanzar.
+  setTimeout(function(){ avanzarNumero(); seqConsumePending = false; }, 2500);
 }
 
 // ── AUTOSAVE FULL SETTINGS ──
@@ -1059,6 +1103,7 @@ function avisoFilename(){
 function requestExport(mode){
   if(inApp()){
     window.parent.postMessage({source:'aviso-tool', type:'export', mode:mode, filename:avisoFilename()}, '*');
+    scheduleAvanzarNumero();
   } else {
     var m=document.getElementById('xmsg');
     m.textContent='Disponible en la app de escritorio';
@@ -1132,7 +1177,8 @@ window.addEventListener('message', function(e){
 // ── INIT ──
 loadSettings();
 document.getElementById('doc-fecha').value = hoy();
-if(!document.getElementById('doc-num').value){ generarNumero(); }
+refreshSeqField();
+if(!document.getElementById('doc-num').value){ usarNumeroCorrelativo(); }
 document.getElementById('doc-color').addEventListener('change',function(){
   document.getElementById('doc-color-custom-row').style.display = this.value==='custom' ? '' : 'none';
   render();
