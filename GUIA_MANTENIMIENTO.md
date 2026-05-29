@@ -34,19 +34,15 @@ El instalador queda en `dist/notas asesoria Setup X.Y.Z.exe`.
 ---
 
 ## Publicar una ACTUALIZACIÓN (para que los PC se actualicen solos)
-1. Subir el número de versión en `package.json` (ej. `1.3.0` → `1.4.0`) y en el pie de `shell.html`.
-2. Generar un **token** en GitHub (caduca / se borra después):
-   avatar → Settings → Developer settings → Personal access tokens → **Tokens (classic)**
-   → Generate new token (classic) → marcar **repo** → copiar `ghp_...`.
-3. Compilar y publicar:
+Requisito: estar identificado una vez con GitHub CLI → `gh auth login` (web). Comprobar: `gh auth status`.
+
+1. Subir el número de versión en `package.json` (ej. `1.9.0` → `1.10.0`) y en el pie de `shell.html`.
+2. Compilar y publicar (usa tu sesión de `gh`, sin pegar tokens):
    ```
    cd ~/Downloads/"programa asesoria"
-   GH_TOKEN=ghp_TU_TOKEN npm_config_cache=/tmp/npmcache-asesoria npx electron-builder --win nsis --x64 --publish always
+   GH_TOKEN=$(gh auth token) npm_config_cache=/tmp/npmcache-asesoria npx electron-builder --win nsis --x64 --publish always
    ```
-4. **Publicar el borrador:** electron-builder crea la release como *borrador*. Entra en
-   `https://github.com/Soakkk/notas-asesoria-releases/releases`, edita la release y pulsa
-   **Publish release** (marca *Set as the latest release*).
-5. **Borra el token** en GitHub cuando termines.
+   La release sale **directa** (no como borrador), porque `package.json` tiene `publish.releaseType: "release"`.
 
 A partir de ahí, cada PC con la versión 1.3.0 o superior detectará la actualización al abrir el
 programa, la descargará sola y ofrecerá *Reiniciar ahora / Más tarde*.
