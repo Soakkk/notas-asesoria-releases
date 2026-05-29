@@ -1,7 +1,7 @@
 {
   "name": "notas-asesoria",
   "productName": "notas asesoria",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Herramientas de gestoría: Resultado IRPF y Honorarios",
   "author": "Asesoría",
   "main": "main.js",
@@ -23,7 +23,8 @@
       {
         "provider": "github",
         "owner": "Soakkk",
-        "repo": "notas-asesoria-releases"
+        "repo": "notas-asesoria-releases",
+        "releaseType": "release"
       }
     ],
     "files": [
