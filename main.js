@@ -67,30 +67,37 @@ function buildCardDocument(cardHtml, css, scale) {
     '</body></html>';
 }
 
-async function renderOffscreen(html, W, H) {
+// Renderiza la tarjeta en una ventana oculta, MIDE su tamaño real ya renderizado
+// (con el zoom aplicado) y ajusta la ventana exacta a ese tamaño. Así la captura
+// nunca recorta, aunque las métricas de fuente difieran entre equipos (p. ej. Windows).
+async function renderOffscreen(cardHtml, css, scale) {
   const win = new BrowserWindow({
     show: false,
-    width: Math.max(50, W),
-    height: Math.max(50, H),
+    width: 800,
+    height: 600,
     useContentSize: true,
     webPreferences: { offscreen: true, contextIsolation: true, nodeIntegration: false }
   });
   const tmp = path.join(os.tmpdir(), 'aviso-render-' + Date.now() + '.html');
-  fs.writeFileSync(tmp, html, 'utf8');
+  fs.writeFileSync(tmp, buildCardDocument(cardHtml, css, scale), 'utf8');
   try {
     await win.loadFile(tmp);
-    // Esperar a que las fuentes estén listas y a un par de frames de pintado.
     await win.webContents.executeJavaScript(
       '(document.fonts&&document.fonts.ready)?document.fonts.ready.then(function(){return 0;}):0'
     ).catch(function(){});
-    await new Promise(function(r){ setTimeout(r, 300); });
-    return win;
+    await new Promise(function(r){ setTimeout(r, 200); });
+    // Medir el tamaño REAL de la tarjeta tras el render (incluye el zoom).
+    const size = await win.webContents.executeJavaScript(
+      "(function(){var c=document.getElementById('preview-card');var r=c.getBoundingClientRect();" +
+      "return {w:Math.ceil(r.right), h:Math.ceil(r.bottom)};})()"
+    );
+    win.setContentSize(Math.max(1, size.w), Math.max(1, size.h));
+    await new Promise(function(r){ setTimeout(r, 200); });
+    return { win: win, w: size.w, h: size.h };
   } catch (e) {
     win.destroy();
-    fs.unlink(tmp, function(){});
     throw e;
   } finally {
-    // Limpiar el temporal poco después (ya cargado).
     setTimeout(function(){ fs.unlink(tmp, function(){}); }, 4000);
   }
 }
@@ -100,18 +107,17 @@ async function renderOffscreen(html, W, H) {
 ipcMain.handle('aviso-export', async (evt, p) => {
   try {
     const mode = p.mode;
-    const width = Math.max(1, Math.ceil(p.width || 430));
-    const height = Math.max(1, Math.ceil(p.height || 600));
 
     if (mode === 'pdf') {
       // PDF: render a escala natural; printToPDF da texto vectorial nítido.
-      const win = await renderOffscreen(buildCardDocument(p.cardHtml, p.css, 1), width, height);
+      const r0 = await renderOffscreen(p.cardHtml, p.css, 1);
+      const win = r0.win;
       try {
         const micron = function (px) { return Math.round(px / 96 * 25400); };
         const data = await win.webContents.printToPDF({
           printBackground: true,
           margins: { top: 0, bottom: 0, left: 0, right: 0 },
-          pageSize: { width: micron(width), height: micron(height) }
+          pageSize: { width: micron(r0.w), height: micron(r0.h) }
         });
         const r = await dialog.showSaveDialog(mainWin, {
           defaultPath: path.join(app.getPath('documents'), (p.filename || 'aviso') + '.pdf'),
@@ -124,12 +130,8 @@ ipcMain.handle('aviso-export', async (evt, p) => {
     }
 
     // Imagen (clipboard / png / jpg): render a 3× para máxima nitidez.
-    const scale = 3;
-    const win = await renderOffscreen(
-      buildCardDocument(p.cardHtml, p.css, scale),
-      Math.ceil(width * scale),
-      Math.ceil(height * scale)
-    );
+    const r0 = await renderOffscreen(p.cardHtml, p.css, 3);
+    const win = r0.win;
     try {
       const image = await win.webContents.capturePage();
       if (image.isEmpty()) return { ok: false, error: 'captura vacía' };
