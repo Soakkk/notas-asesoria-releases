@@ -23,7 +23,7 @@ function setupAutoUpdate() {
         message: 'Hay una nueva versión de notas asesoria (' + info.version + ').',
         detail: 'Se instalará al reiniciar la aplicación.'
       });
-      if (r === 0) autoUpdater.quitAndInstall();
+      if (r === 0) autoUpdater.quitAndInstall(false, true);
     });
     autoUpdater.on('error', (e) => { console.log('[updater] ' + e); });
     autoUpdater.checkForUpdates();
