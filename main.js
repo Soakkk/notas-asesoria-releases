@@ -1,9 +1,34 @@
-const { app, BrowserWindow, Menu, ipcMain, clipboard, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, clipboard, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const { autoUpdater } = require('electron-updater');
 
 let mainWin = null;
+
+// ── Auto-actualización (solo en la app instalada) ──
+// Comprueba GitHub Releases al arrancar; si hay versión nueva la descarga sola
+// y, al terminar, ofrece reiniciar para instalarla.
+function setupAutoUpdate() {
+  if (!app.isPackaged) return;
+  try {
+    autoUpdater.autoDownload = true;
+    autoUpdater.on('update-downloaded', (info) => {
+      const r = dialog.showMessageBoxSync(mainWin, {
+        type: 'info',
+        buttons: ['Reiniciar ahora', 'Más tarde'],
+        defaultId: 0,
+        cancelId: 1,
+        title: 'Actualización disponible',
+        message: 'Hay una nueva versión de notas asesoria (' + info.version + ').',
+        detail: 'Se instalará al reiniciar la aplicación.'
+      });
+      if (r === 0) autoUpdater.quitAndInstall();
+    });
+    autoUpdater.on('error', (e) => { console.log('[updater] ' + e); });
+    autoUpdater.checkForUpdates();
+  } catch (e) { console.log('[updater init] ' + e); }
+}
 
 function createWindow() {
   mainWin = new BrowserWindow({
@@ -130,17 +155,6 @@ ipcMain.handle('aviso-export', async (evt, p) => {
   }
 });
 
-// Abrir un enlace externo (WhatsApp, web) en el navegador / app por defecto.
-ipcMain.handle('aviso-open-external', async (evt, url) => {
-  try {
-    if (!/^https?:\/\//i.test(url)) return { ok: false, error: 'url no permitida' };
-    await shell.openExternal(url);
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: String(e && e.message ? e.message : e) };
-  }
-});
-
 // Guardar la copia de seguridad de la configuración como archivo .json.
 ipcMain.handle('aviso-save-json', async (evt, p) => {
   try {
@@ -189,6 +203,7 @@ Menu.setApplicationMenu(Menu.buildFromTemplate([
 
 app.whenReady().then(() => {
   createWindow();
+  setupAutoUpdate();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

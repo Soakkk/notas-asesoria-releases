@@ -130,7 +130,7 @@
       <div class="side-foot">
         Atajos: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copiar ·
         <kbd>Ctrl</kbd>+<kbd>S</kbd> imagen · <kbd>Ctrl</kbd>+<kbd>P</kbd> PDF<br>
-        La configuración se guarda en este equipo · v1.2.0
+        La configuración se guarda en este equipo · v1.3.0
       </div>
     </aside>
 
@@ -205,23 +205,11 @@
       }).catch(function (err) { setStatus('Error al exportar: ' + err, 'err'); });
     }
 
-    // ── Enviar por WhatsApp: copia la imagen y abre el chat del cliente ──
-    function doWhatsApp(iframe, data) {
-      setStatus('Preparando imagen para WhatsApp…', 'busy');
-      runExport(iframe, 'clipboard', data.filename).then(function (r) {
-        if (!r || !r.ok) { setStatus('No se pudo preparar la imagen' + (r && r.error ? ': ' + r.error : ''), 'err'); return; }
-        var url = data.phone ? 'https://wa.me/' + data.phone : 'https://web.whatsapp.com/';
-        window.exportAPI.openExternal(url);
-        setStatus('Imagen copiada ✓  pégala en el chat con Ctrl+V y envía', 'ok');
-      }).catch(function (err) { setStatus('Error: ' + err, 'err'); });
-    }
-
-    // Mensajes desde las herramientas (export, whatsapp, status)
+    // Mensajes desde las herramientas (export, status)
     window.addEventListener('message', function (e) {
       var data = e.data || {};
       if (data.source !== 'aviso-tool') return;
       if (data.type === 'export') doExport(paneOf(e.source), data.mode, data.filename);
-      else if (data.type === 'whatsapp') doWhatsApp(paneOf(e.source) || activePane(), data);
       else if (data.type === 'status') setStatus(data.msg, data.kind);
     });
 

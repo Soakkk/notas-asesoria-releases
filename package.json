@@ -1,13 +1,16 @@
 {
   "name": "notas-asesoria",
   "productName": "notas asesoria",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Herramientas de gestoría: Resultado IRPF y Honorarios",
   "author": "Asesoría",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -16,6 +19,13 @@
   "build": {
     "appId": "com.asesoria.notas",
     "productName": "notas asesoria",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Soakkk",
+        "repo": "notas-asesoria-releases"
+      }
+    ],
     "files": [
       "main.js",
       "preload.js",

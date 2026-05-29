@@ -53,7 +53,6 @@ body {
 .export-jpg { background: #f0f0f0; color: #111; }
 .export-pdf { background: #1e3a5f; color: #a8c8f0; border: 1px solid #2a4a70; }
 .export-copy { background: #1e4a2e; color: #5adf8a; border: 1px solid #2a5a3a; }
-.export-wa { background: #103a24; color: #4adf7a; border: 1px solid #1e6b3e; }
 #export-msg { font-size: 11px; color: #555; align-self: center; }
 
 .warn { font-size: 10px; color: #ff9a9a; margin: 1px 0 5px 88px; line-height: 1.3; display: none; }
@@ -256,7 +255,6 @@ body {
   <button class="tab-btn" onclick="switchTab('asesoria',this)">Gestoría</button>
   <div class="topbar-right">
     <span id="export-msg"></span>
-    <button class="export-btn export-wa" onclick="sendWhatsApp()" title="Copiar imagen y abrir WhatsApp del cliente">WhatsApp</button>
     <button class="export-btn export-copy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
     <button class="export-btn export-jpg" onclick="saveImage()">Guardar imagen</button>
     <button class="export-btn export-pdf" onclick="exportPdf()">Guardar PDF</button>
@@ -276,7 +274,6 @@ body {
       <div class="field"><label>Nombre</label><input type="text" id="f-nombre" placeholder="Nombre y apellidos" oninput="render()"></div>
       <div class="field"><label>DNI</label><input type="text" id="f-dni" placeholder="00000000X" oninput="render()"></div>
       <p class="warn" id="warn-dni"></p>
-      <div class="field"><label>WhatsApp</label><input type="text" id="f-tel" placeholder="612 345 678 (para enviar)"></div>
     </div>
 
     <div class="sec">
@@ -860,18 +857,6 @@ function runValidations(){
   var dni=gv('f-dni'); setWarn('warn-dni',(dni&&!validaDniNie(dni))?'La letra del DNI/NIE no coincide':'');
   var dni2=gv('f-dni2'); setWarn('warn-dni2',(dni2&&!validaDniNie(dni2))?'La letra del DNI/NIE no coincide':'');
   var iban=gv('f-iban'); setWarn('warn-iban',(iban&&!validaIban(iban))?'El IBAN no parece válido (revisa los dígitos)':'');
-}
-
-// ── Enviar por WhatsApp: copia la imagen y abre el chat del cliente ──
-function normalizePhone(p){
-  if(!p) return '';
-  var d=String(p).replace(/[^0-9]/g,'');
-  if(d.length===9 && /^[679]/.test(d)) d='34'+d;
-  return d;
-}
-function sendWhatsApp(){
-  if(!inApp()){ document.getElementById('export-msg').textContent='Disponible en la app de escritorio'; return; }
-  window.parent.postMessage({source:'aviso-tool', type:'whatsapp', filename:avisoFilename(), phone:normalizePhone(gv('f-tel'))}, '*');
 }
 
 // ── Comandos del shell: copia de seguridad de la configuración ──

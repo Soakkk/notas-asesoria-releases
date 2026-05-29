@@ -5,7 +5,6 @@ const { contextBridge, ipcRenderer } = require('electron');
 // que usa la captura nativa de Chromium (imagen idéntica a la vista previa).
 contextBridge.exposeInMainWorld('exportAPI', {
   run: (payload) => ipcRenderer.invoke('aviso-export', payload),
-  openExternal: (url) => ipcRenderer.invoke('aviso-open-external', url),
   saveJSON: (defaultName, content) => ipcRenderer.invoke('aviso-save-json', { defaultName, content }),
   openJSON: () => ipcRenderer.invoke('aviso-open-json')
 });

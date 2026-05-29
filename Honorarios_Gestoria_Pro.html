@@ -32,7 +32,6 @@ body{
 .xjpg{background:#f0f0f0;color:#111;}
 .xpdf{background:#1e3a5f;color:#a8c8f0;border:1px solid #2a4a70;}
 .xcopy{background:#1e4a2e;color:#5adf8a;border:1px solid #2a5a3a;}
-.xwa{background:#103a24;color:#4adf7a;border:1px solid #1e6b3e;}
 #xmsg{font-size:11px;color:#444;}
 
 .warn{font-size:10px;color:#ff9a9a;margin:1px 0 5px 90px;line-height:1.3;display:none;}
@@ -245,7 +244,6 @@ body{
   <button class="tab-btn" onclick="switchTab('asesoria',this)">Gestoría</button>
   <div class="topbar-right">
     <span id="xmsg"></span>
-    <button class="xbtn xwa" onclick="sendWhatsApp()" title="Copiar imagen y abrir WhatsApp del cliente">WhatsApp</button>
     <button class="xbtn xcopy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
     <button class="xbtn xjpg" onclick="saveImage()">Guardar imagen</button>
     <button class="xbtn xpdf" onclick="exportPdf()">Guardar PDF</button>
@@ -263,7 +261,6 @@ body{
     <div class="field"><label>DNI / CIF</label><input type="text" id="cl-dni" placeholder="00000000X" oninput="render()"></div>
     <p class="warn" id="warn-cldni"></p>
     <div class="field"><label>Dirección</label><input type="text" id="cl-dir" placeholder="Calle, número, ciudad" oninput="render()"></div>
-    <div class="field"><label>WhatsApp</label><input type="text" id="cl-tel" placeholder="612 345 678 (para enviar)"></div>
   </div>
   <div class="sec">
     <p class="sec-title">Pago</p>
@@ -1152,18 +1149,6 @@ function runValidations(){
   var cd=gv('cl-dni'); setWarn('warn-cldni',(cd&&!validaNif(cd))?'DNI/NIE/CIF: el dígito de control no coincide':'');
   var ib=gv('cl-iban'); setWarn('warn-cliban',(ib&&!validaIban(ib))?'El IBAN no parece válido (revisa los dígitos)':'');
   var an=gv('a-nif'); setWarn('warn-anif',(an&&!validaNif(an))?'NIF/CIF: el dígito de control no coincide':'');
-}
-
-// ── Enviar por WhatsApp: copia la imagen y abre el chat del cliente ──
-function normalizePhone(p){
-  if(!p) return '';
-  var d=String(p).replace(/[^0-9]/g,'');
-  if(d.length===9 && /^[679]/.test(d)) d='34'+d;
-  return d;
-}
-function sendWhatsApp(){
-  if(!inApp()){ document.getElementById('xmsg').textContent='Disponible en la app de escritorio'; return; }
-  window.parent.postMessage({source:'aviso-tool', type:'whatsapp', filename:avisoFilename(), phone:normalizePhone(gv('cl-tel'))}, '*');
 }
 
 // ── Comandos del shell: copia de seguridad de la configuración ──
