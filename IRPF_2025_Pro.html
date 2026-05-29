@@ -355,6 +355,13 @@ body {
     </div>
 
     <div class="sec">
+      <p class="sec-title">Textos del aviso</p>
+      <div class="field"><label>Subtítulo</label><input type="text" id="f-subtitulo" placeholder="Automático (ejercicio · modalidad)" oninput="render()"></div>
+      <div class="field"><label>Confirmación</label><input type="text" id="f-confirmacion" value="Pendiente de su confirmación para presentar" oninput="render()"></div>
+      <p style="font-size:10px;color:#3a3a3a;margin-top:2px;padding-left:88px;line-height:1.5;">Subtítulo vacío = automático. Confirmación vacía = se oculta.</p>
+    </div>
+
+    <div class="sec">
       <p class="sec-title">Tipografía</p>
       <div class="field"><label>Fuente</label>
         <select id="f-font" onchange="applyFont()">
@@ -659,9 +666,17 @@ function render(){
   // ── Cabecera de marca centrada ──
   var titulo = gv('f-titulo') || 'Declaración de la Renta';
   var ejercicioTxt = gv('f-ejercicio');
-  var metaParts = [];
-  if(ejercicioTxt) metaParts.push('Ejercicio '+ejercicioTxt);
-  metaParts.push(conjunta ? 'Declaración conjunta' : 'Declaración individual');
+  // Subtítulo: si el usuario escribe uno, se usa tal cual; si no, automático.
+  var subEdit = gv('f-subtitulo');
+  var metaText;
+  if(subEdit){
+    metaText = subEdit;
+  } else {
+    var metaParts = [];
+    if(ejercicioTxt) metaParts.push('Ejercicio '+ejercicioTxt);
+    metaParts.push(conjunta ? 'Declaración conjunta' : 'Declaración individual');
+    metaText = metaParts.join(' · ');
+  }
   var brandHtml = aNombre ? '<p class="av-brand" style="font-family:'+font+';">'+aNombre+'</p>' : '';
 
   // Importe
@@ -733,7 +748,7 @@ function render(){
     '<div class="av-head" style="background:'+hdrColor+';">'+
       brandHtml+
       '<p class="av-title" style="font-size:21px;font-family:'+font+';">'+titulo+'</p>'+
-      '<p class="av-meta" style="font-family:'+font+';">'+metaParts.join(' · ')+'</p>'+
+      (metaText ? '<p class="av-meta" style="font-family:'+font+';">'+metaText+'</p>' : '')+
     '</div>'+
     '<div class="av-body">'+
       destinatarioHtml+
@@ -747,10 +762,12 @@ function render(){
       ibanHtml+
       plazosHtml+
       notaHtml+
-      '<div class="c-footer">'+
-        '<div class="c-footer-dot"></div>'+
-        '<p class="c-footer-txt" style="color:'+cConfirm+';font-family:'+font+';">Pendiente de su confirmación para presentar</p>'+
-      '</div>'+
+      (gv('f-confirmacion')
+        ? '<div class="c-footer">'+
+            '<div class="c-footer-dot"></div>'+
+            '<p class="c-footer-txt" style="color:'+cConfirm+';font-family:'+font+';">'+gv('f-confirmacion')+'</p>'+
+          '</div>'
+        : '')+
     '</div>'+
     asesoriaHtml;
 
@@ -888,7 +905,7 @@ function resetSizes(){
 // IDs cuya configuración se guarda entre sesiones (sin datos de cliente)
 var SAVED_FIELDS = [
   // Diseño
-  'f-titulo','f-ejercicio',
+  'f-titulo','f-ejercicio','f-subtitulo','f-confirmacion',
   'f-color','f-color-custom','f-font',
   'f-size-name','f-size-amount','f-size-body',
   'c-nombre','c-dni','c-pagar','c-devolver','c-cero','c-plazo','c-confirm',
