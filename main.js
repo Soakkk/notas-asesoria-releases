@@ -58,7 +58,9 @@ function createWindow() {
 function buildCardDocument(cardHtml, css, scale) {
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' +
     '*{box-sizing:border-box;}' +
-    'html,body{margin:0;padding:0;background:#ffffff;}' +
+    'html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;}' +
+    // Ocultar las barras de scroll para que no aparezcan en la captura (Windows).
+    '::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important;}' +
     css +
     // Aplanar la tarjeta para la captura (sin bordes/sombra/radio que dejen márgenes raros)
     '#preview-card{border-radius:0 !important;border:none !important;box-shadow:none !important;margin:0 !important;}' +
