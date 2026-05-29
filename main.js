@@ -45,12 +45,6 @@ function createWindow() {
     }
   });
 
-  // Fallback: si alguna herramienta usa window.open(...) (modo navegador), permitirlo.
-  mainWin.webContents.setWindowOpenHandler(() => ({
-    action: 'allow',
-    overrideBrowserWindowOptions: { width: 720, height: 900, backgroundColor: '#ffffff', autoHideMenuBar: true }
-  }));
-
   mainWin.loadFile('shell.html');
 }
 

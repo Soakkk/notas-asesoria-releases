@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Honorarios Gestoría Pro</title>
-<script src="vendor/html2canvas.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 
@@ -153,11 +152,29 @@ body{
 }
 
 /* PREVIEW */
+.preview-wrap{flex:1;position:relative;display:flex;overflow:hidden;}
 .preview-area{
-  flex:1;overflow-y:auto;display:flex;
+  flex:1;overflow:auto;display:flex;
   align-items:flex-start;justify-content:center;
-  padding:2.5rem;background:#101319;
+  padding:2rem;background:#101319;
 }
+.preview-area::-webkit-scrollbar{width:10px;height:10px;}
+.preview-area::-webkit-scrollbar-thumb{background:#2a2f38;border-radius:6px;border:2px solid #101319;}
+.preview-area::-webkit-scrollbar-thumb:hover{background:#3a414d;}
+.preview-zoom{transform-origin:top center;transition:transform .18s ease;}
+.zoom-bar{
+  position:absolute;right:14px;bottom:14px;z-index:5;
+  display:flex;align-items:center;gap:2px;
+  background:rgba(40,45,55,.97);border:1px solid #444b58;
+  border-radius:10px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
+.zoom-bar button{
+  background:transparent;border:none;color:#e2e6ec;cursor:pointer;
+  font-size:13px;font-family:inherit;padding:5px 9px;border-radius:7px;transition:background .12s,color .12s;
+}
+.zoom-bar button:hover{background:#2a3140;color:#fff;}
+.zoom-bar .zoom-val{font-size:12px;color:#8b919c;min-width:42px;text-align:center;}
+.zoom-bar .zoom-sep{width:1px;height:18px;background:#2a2f38;margin:0 3px;}
 
 /* CARD */
 .card{
@@ -439,8 +456,20 @@ body{
 </div><!-- end sidebar -->
 
 <!-- PREVIEW -->
-<div class="preview-area">
-  <div class="card" id="preview-card"></div>
+<div class="preview-wrap">
+  <div class="preview-area">
+    <div class="preview-zoom" id="preview-zoom">
+      <div class="card" id="preview-card"></div>
+    </div>
+  </div>
+  <div class="zoom-bar">
+    <button onclick="zoomStep(-1)" title="Alejar">−</button>
+    <span class="zoom-val" id="zoom-val">100%</span>
+    <button onclick="zoomStep(1)" title="Acercar">+</button>
+    <span class="zoom-sep"></span>
+    <button onclick="zoomFit()" title="Ajustar el documento a la ventana">Ajustar</button>
+    <button onclick="zoomReset()" title="Tamaño real (100%)">1:1</button>
+  </div>
 </div>
 </div>
 
@@ -1021,26 +1050,8 @@ function saveAsesoria(){
   setTimeout(function(){m.style.display='none';},2000);
 }
 
-// ── EXPORT ──
-// Captura la tarjeta como rectángulo plano con fondo blanco (sin esquinas redondeadas)
-function capturarTarjeta(callback){
-  var card = document.getElementById('preview-card');
-  // Guardar estilos originales
-  var origRadius = card.style.borderRadius;
-  var origBorder = card.style.border;
-  // Aplanar para la captura
-  card.style.borderRadius = '0';
-  card.style.border = 'none';
-  html2canvas(card,{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false}).then(function(c){
-    // Restaurar estilos
-    card.style.borderRadius = origRadius;
-    card.style.border = origBorder;
-    callback(c);
-  });
-}
-
-// En la app de escritorio se delega en la captura nativa (vía el shell), idéntica a la vista previa.
-// Fuera de la app (navegador) se usa html2canvas como respaldo.
+// ── EXPORTACIÓN ──
+// La app delega en la captura nativa (vía el shell), que da una imagen idéntica a la vista previa.
 function inApp(){ return window.parent && window.parent !== window; }
 function avisoFilename(){
   return docLabel(gv('doc-tipo')).replace(/\s+/g,'_')+'_'+(gv('cl-nombre')||'cliente').replace(/\s+/g,'_');
@@ -1049,42 +1060,14 @@ function requestExport(mode){
   if(inApp()){
     window.parent.postMessage({source:'aviso-tool', type:'export', mode:mode, filename:avisoFilename()}, '*');
   } else {
-    fallbackExport(mode);
+    var m=document.getElementById('xmsg');
+    m.textContent='Disponible en la app de escritorio';
+    setTimeout(function(){m.textContent='';},3000);
   }
 }
 function copyToClipboard(){ requestExport('clipboard'); }
 function saveImage(){ requestExport('png'); }
 function exportPdf(){ requestExport('pdf'); }
-
-function fallbackExport(mode){
-  var m=document.getElementById('xmsg');
-  if(mode==='clipboard'){
-    if(!navigator.clipboard || !window.ClipboardItem){ m.textContent='Tu navegador no soporta copiar imágenes'; return; }
-    m.textContent='Copiando...';
-    capturarTarjeta(function(c){
-      c.toBlob(function(blob){
-        navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){
-          m.textContent='Imagen copiada ✓'; setTimeout(function(){m.textContent='';},3000);
-        }).catch(function(){ m.textContent='Error al copiar'; });
-      },'image/png');
-    });
-  } else if(mode==='pdf'){
-    m.textContent='Generando PDF...';
-    capturarTarjeta(function(c){
-      var img=c.toDataURL('image/jpeg',.95);
-      var pdfW=595, pdfH=Math.round(c.height*pdfW/c.width);
-      var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{margin:0;padding:0;}@page{size:'+pdfW+'pt '+pdfH+'pt;margin:0;}img{width:100%;display:block;}</style></head><body><img src="'+img+'"></body></html>';
-      var win=window.open('','_blank'); win.document.write(html); win.document.close(); win.onload=function(){win.print();};
-      m.textContent='PDF abierto ✓'; setTimeout(function(){m.textContent='';},2500);
-    });
-  } else {
-    m.textContent='Generando imagen...';
-    capturarTarjeta(function(c){
-      var a=document.createElement('a'); a.download=avisoFilename()+'.png'; a.href=c.toDataURL('image/png'); a.click();
-      m.textContent='Imagen guardada ✓'; setTimeout(function(){m.textContent='';},2500);
-    });
-  }
-}
 
 // Atajos: Ctrl/Cmd+Shift+C copiar · Ctrl/Cmd+S imagen · Ctrl/Cmd+P PDF
 document.addEventListener('keydown', function(e){
@@ -1164,6 +1147,27 @@ document.querySelectorAll('input, select, textarea').forEach(function(el){
     el.addEventListener('change', saveSettings);
   }
 });
+
+// ── Control de vista (zoom de la previsualización; NO afecta a la exportación) ──
+var zoom = 1;
+function applyZoom(){
+  var z=document.getElementById('preview-zoom'); if(z) z.style.transform='scale('+zoom+')';
+  var v=document.getElementById('zoom-val'); if(v) v.textContent=Math.round(zoom*100)+'%';
+}
+function zoomStep(d){ zoom=Math.min(2,Math.max(0.4,Math.round((zoom+d*0.1)*10)/10)); applyZoom(); }
+function zoomReset(){ zoom=1; applyZoom(); }
+function zoomFit(){
+  var card=document.getElementById('preview-card'), area=document.querySelector('.preview-area');
+  if(!card||!area) return;
+  var ch=card.offsetHeight, avail=area.clientHeight-48;
+  zoom = ch>0 ? Math.min(1,Math.max(0.4,Math.round((avail/ch)*100)/100)) : 1;
+  applyZoom();
+}
+applyZoom();
+(function(){
+  var area=document.querySelector('.preview-area');
+  if(area) area.addEventListener('wheel', function(e){ if(e.ctrlKey||e.metaKey){ e.preventDefault(); zoomStep(e.deltaY<0?1:-1); } }, {passive:false});
+})();
 </script>
 </body>
 </html>
