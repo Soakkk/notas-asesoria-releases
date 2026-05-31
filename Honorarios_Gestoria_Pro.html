@@ -34,6 +34,7 @@ body{
 #xmsg{font-size:11px;color:#444;}
 
 .warn{font-size:10px;color:#ff9a9a;margin:1px 0 5px 90px;line-height:1.3;display:none;}
+.recovered{font-size:10px;color:#6fdc9a;margin:1px 0 6px 90px;line-height:1.35;display:none;}
 
 /* LAYOUT */
 .workspace{display:flex;flex:1;height:calc(100vh - 48px);overflow:hidden;}
@@ -261,6 +262,7 @@ body{
     <div class="field"><label>Nombre</label><input type="text" id="cl-nombre" placeholder="Nombre y apellidos" oninput="render()"></div>
     <div class="field"><label>DNI / CIF</label><input type="text" id="cl-dni" placeholder="00000000X" oninput="render()"></div>
     <p class="warn" id="warn-cldni"></p>
+    <p class="recovered" id="rec-cli"></p>
     <div class="field"><label>Dirección</label><input type="text" id="cl-dir" placeholder="Calle, número, ciudad" oninput="render()"></div>
   </div>
   <div class="sec">
@@ -1101,6 +1103,7 @@ function avisoFilename(){
   return docLabel(gv('doc-tipo')).replace(/\s+/g,'_')+'_'+(gv('cl-nombre')||'cliente').replace(/\s+/g,'_');
 }
 function requestExport(mode){
+  guardarCliente();
   if(inApp()){
     window.parent.postMessage({source:'aviso-tool', type:'export', mode:mode, filename:avisoFilename()}, '*');
     scheduleAvanzarNumero();
@@ -1213,6 +1216,56 @@ applyZoom();
 (function(){
   var area=document.querySelector('.preview-area');
   if(area) area.addEventListener('wheel', function(e){ if(e.ctrlKey||e.metaKey){ e.preventDefault(); zoomStep(e.deltaY<0?1:-1); } }, {passive:false});
+})();
+
+// ── Memoria de clientes por DNI/CIF ──
+// Al escribir un DNI/CIF ya usado, recupera nombre/dirección/IBAN y avisa para revisarlos.
+// Se guarda en 'clientes_v1' (compartido con la herramienta de IRPF si es el mismo equipo/origen).
+function normDni(v){ return String(v||'').toUpperCase().replace(/[\s.\-]/g,''); }
+function loadClientes(){ try { return JSON.parse(localStorage.getItem('clientes_v1')||'{}'); } catch(e){ return {}; } }
+function fechaCorta(ts){ try { return new Date(ts).toLocaleDateString('es-ES'); } catch(e){ return ''; } }
+
+function guardarCliente(){
+  var key = normDni(gv('cl-dni'));
+  if(key.length < 8) return;            // identificador incompleto → no guardar
+  var nombre = gv('cl-nombre');
+  if(!nombre) return;
+  var db = loadClientes();
+  var c = db[key] || {};
+  c.nombre = nombre;
+  if(gv('cl-iban')) c.iban = gv('cl-iban');
+  if(gv('cl-dir'))  c.dir  = gv('cl-dir');
+  c.ts = Date.now();
+  db[key] = c;
+  try { localStorage.setItem('clientes_v1', JSON.stringify(db)); } catch(e){}
+}
+
+var ultimoRecuperado = '';
+function recuperarCliente(){
+  var key = normDni(gv('cl-dni'));
+  var box = document.getElementById('rec-cli');
+  if(key.length < 8){ ultimoRecuperado=''; if(box) box.style.display='none'; return; }
+  if(key === ultimoRecuperado) return;           // ya recuperado, no repetir
+  var c = loadClientes()[key];
+  if(!c){ if(box) box.style.display='none'; return; }
+  ultimoRecuperado = key;
+  // Solo rellena los campos que estén vacíos (no pisa lo que ya hayas escrito)
+  if(c.nombre && !gv('cl-nombre')) document.getElementById('cl-nombre').value = c.nombre;
+  if(c.iban   && !gv('cl-iban'))   document.getElementById('cl-iban').value   = c.iban;
+  if(c.dir    && !gv('cl-dir'))    document.getElementById('cl-dir').value    = c.dir;
+  if(box){
+    box.textContent = '✓ Datos recuperados de un documento anterior (' + fechaCorta(c.ts) + '). Revísalos por si han cambiado.';
+    box.style.display = 'block';
+  }
+  render();
+}
+
+(function(){
+  var dni = document.getElementById('cl-dni');
+  if(dni){ dni.addEventListener('input', recuperarCliente); dni.addEventListener('change', guardarCliente); }
+  ['cl-nombre','cl-iban','cl-dir'].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.addEventListener('change', guardarCliente);
+  });
 })();
 </script>
 </body>
