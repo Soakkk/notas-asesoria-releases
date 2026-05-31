@@ -13,20 +13,32 @@ function setupAutoUpdate() {
   if (!app.isPackaged) return;
   try {
     autoUpdater.autoDownload = true;
+    // Si elige "Más tarde", la actualización se instala al cerrar la app (sin bloqueos de archivos).
+    autoUpdater.autoInstallOnAppQuit = true;
     autoUpdater.on('update-downloaded', (info) => {
       const r = dialog.showMessageBoxSync(mainWin, {
         type: 'info',
-        buttons: ['Reiniciar ahora', 'Más tarde'],
+        buttons: ['Reiniciar e instalar', 'Más tarde'],
         defaultId: 0,
         cancelId: 1,
         title: 'Actualización disponible',
         message: 'Hay una nueva versión de notas asesoria (' + info.version + ').',
-        detail: 'Se instalará al reiniciar la aplicación.'
+        detail: 'Se cerrará un momento y volverá a abrirse ya actualizada.'
       });
-      if (r === 0) autoUpdater.quitAndInstall(false, true);
+      if (r === 0) {
+        // Cerrar TODO limpiamente para que Windows no vea el programa "abierto" al instalar.
+        app.removeAllListeners('window-all-closed');
+        BrowserWindow.getAllWindows().forEach(function (w) { try { w.destroy(); } catch (e) {} });
+        // Instalación silenciosa: cierra el proceso, reemplaza los archivos y reabre la app.
+        setImmediate(function () { autoUpdater.quitAndInstall(true, true); });
+      }
     });
     autoUpdater.on('error', (e) => { console.log('[updater] ' + e); });
     autoUpdater.checkForUpdates();
+    // Reintenta cada 3 horas, por si deja la app abierta mucho tiempo.
+    setInterval(function () {
+      autoUpdater.checkForUpdates().catch(function () {});
+    }, 3 * 60 * 60 * 1000);
   } catch (e) { console.log('[updater init] ' + e); }
 }
 
@@ -199,14 +211,31 @@ Menu.setApplicationMenu(Menu.buildFromTemplate([
   }
 ]));
 
-app.whenReady().then(() => {
-  createWindow();
-  setupAutoUpdate();
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+// ── Bloqueo de instancia única ──
+// Evita abrir el programa dos veces (o dejar procesos sueltos) que bloqueen los
+// archivos e impidan instalar las actualizaciones.
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    // Si intentan abrirlo otra vez, traemos al frente la ventana que ya existe.
+    if (mainWin) {
+      if (mainWin.isMinimized()) mainWin.restore();
+      mainWin.show();
+      mainWin.focus();
+    }
   });
-});
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+  app.whenReady().then(() => {
+    createWindow();
+    setupAutoUpdate();
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
+  });
+
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+  });
+}
