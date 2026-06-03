@@ -313,8 +313,8 @@ body {
       </div>
       <div id="sec-pct">
         <div class="field"><label>% 1.er plazo</label><input type="number" id="f-pct" value="60" min="1" max="99" step="1" oninput="render()"></div>
-        <div style="font-size:11px;color:#3a3a3a;margin-top:4px;line-height:1.6;padding-left:88px;">
-          1.er cargo: 1 jul. 2026<br>2.º cargo: 5 nov. 2026
+        <div id="cargos-hint" style="font-size:11px;color:#3a3a3a;margin-top:4px;line-height:1.6;padding-left:88px;">
+          <!-- se rellena automáticamente desde render() -->
         </div>
       </div>
     </div>
@@ -457,6 +457,35 @@ body {
 var conjunta = false;
 var fracciona = true;
 var showAsesoria = true;
+
+// ── FECHAS DE CARGO IRPF (según normativa AEAT) ──
+// 1.er plazo (60%): se carga el 30 de junio (último día del plazo de presentación).
+// 2.º plazo (40%): se carga el 5 de noviembre.
+// Si la fecha cae en sábado o domingo, pasa al siguiente día hábil (lunes),
+// igual que hace la AEAT (por eso algún año el 1.er cargo aparece como 1 de julio).
+// El año se calcula solo a partir del "Ejercicio": la renta de un año se cobra al
+// año siguiente (ejercicio 2025 → cargos en 2026). No hay que tocarlo cada campaña.
+var MESES_ABR = ['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','sep.','oct.','nov.','dic.'];
+function siguienteHabil(d){
+  var dia = d.getDay();
+  if(dia === 6) d.setDate(d.getDate() + 2);      // sábado → lunes
+  else if(dia === 0) d.setDate(d.getDate() + 1); // domingo → lunes
+  return d;
+}
+function fmtFechaCargo(d){
+  return d.getDate() + ' ' + MESES_ABR[d.getMonth()] + ' ' + d.getFullYear();
+}
+function fechasCargoIRPF(){
+  // La renta de un ejercicio se presenta y se cobra al año siguiente
+  // (ejercicio 2025 → cargos en 2026). Se toma del campo "Ejercicio";
+  // si no es un año válido, se usa el año del sistema como respaldo.
+  var ej = parseInt((document.getElementById('f-ejercicio') || {}).value, 10);
+  var y = (ej >= 2000 && ej <= 2100) ? ej + 1 : new Date().getFullYear();
+  return {
+    primer:  fmtFechaCargo(siguienteHabil(new Date(y, 5, 30))),  // 30 de junio
+    segundo: fmtFechaCargo(siguienteHabil(new Date(y, 10, 5)))   // 5 de noviembre
+  };
+}
 
 function switchTab(name, btn){
   document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
@@ -709,6 +738,9 @@ function render(){
   if(isCero) ibanHtml = '';
 
   // Plazos
+  var fc = fechasCargoIRPF();
+  var cargosHint = document.getElementById('cargos-hint');
+  if(cargosHint) cargosHint.innerHTML = '1.er cargo: ' + fc.primer + '<br>2.º cargo: ' + fc.segundo;
   var plazosHtml = '';
   if(showPago){
     plazosHtml =
@@ -721,12 +753,12 @@ function render(){
         '<div class="c-plazo">'+
           '<p class="c-p-label">1.er plazo · '+pct+'%</p>'+
           '<p class="c-p-amount" style="font-size:'+Math.max(14,parseInt(szAmt)-12)+'px;color:'+cPlazo+';font-family:'+font+';">'+(p1!==null?fmt(p1):'—')+'</p>'+
-          '<p class="c-p-date">1 jul. 2026</p>'+
+          '<p class="c-p-date">'+fc.primer+'</p>'+
         '</div>'+
         '<div class="c-plazo">'+
           '<p class="c-p-label">2.º plazo · '+(100-pct)+'%</p>'+
           '<p class="c-p-amount" style="font-size:'+Math.max(14,parseInt(szAmt)-12)+'px;color:'+cPlazo+';font-family:'+font+';">'+(p2!==null?fmt(p2):'—')+'</p>'+
-          '<p class="c-p-date">5 nov. 2026</p>'+
+          '<p class="c-p-date">'+fc.segundo+'</p>'+
         '</div>'+
       '</div>'+
       '<div class="c-masplazos">'+
