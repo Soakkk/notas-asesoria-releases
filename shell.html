@@ -42,9 +42,7 @@
   .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 2px;}
   .brand-logo{
     width:30px;height:30px;border-radius:8px;flex-shrink:0;
-    background:linear-gradient(135deg,var(--accent),#3f7fd6);
-    display:flex;align-items:center;justify-content:center;
-    color:#fff;font-weight:700;font-size:15px;
+    display:block;
   }
   .brand-txt{font-size:15px;font-weight:700;letter-spacing:.01em;line-height:1.1;}
   .brand-txt small{display:block;font-size:10px;font-weight:600;color:var(--faint);
@@ -106,7 +104,7 @@
   <div class="app-main">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo">na</div>
+        <img class="brand-logo" src="logo.png" alt="">
         <div class="brand-txt">notas asesoria<small>Gestoría</small></div>
       </div>
 
@@ -130,7 +128,7 @@
       <div class="side-foot">
         Atajos: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copiar ·
         <kbd>Ctrl</kbd>+<kbd>S</kbd> imagen · <kbd>Ctrl</kbd>+<kbd>P</kbd> PDF<br>
-        La configuración se guarda en este equipo · v1.9.0
+        La configuración se guarda en este equipo · <span id="app-version"></span>
       </div>
     </aside>
 
@@ -263,6 +261,13 @@
 
     document.getElementById('btn-backup').addEventListener('click', backupConfig);
     document.getElementById('btn-restore').addEventListener('click', restoreConfig);
+
+    // Versión leída de la propia app: el pie ya no se actualiza a mano.
+    if (window.exportAPI && window.exportAPI.version) {
+      window.exportAPI.version().then(function (v) {
+        document.getElementById('app-version').textContent = 'v' + v;
+      }).catch(function () {});
+    }
 
     // Atajos a nivel de shell (por si el foco está fuera del iframe)
     document.addEventListener('keydown', function (e) {

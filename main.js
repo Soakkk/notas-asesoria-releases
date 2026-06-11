@@ -180,6 +180,9 @@ ipcMain.handle('aviso-save-json', async (evt, p) => {
   }
 });
 
+// Versión de la app (el pie del shell la muestra sin tener que tocarla a mano).
+ipcMain.handle('app-version', () => app.getVersion());
+
 // Leer un archivo de copia de seguridad .json.
 ipcMain.handle('aviso-open-json', async () => {
   try {

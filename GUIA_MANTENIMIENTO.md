@@ -36,7 +36,8 @@ El instalador queda en `dist/notas asesoria Setup X.Y.Z.exe`.
 ## Publicar una ACTUALIZACIÓN (para que los PC se actualicen solos)
 Requisito: estar identificado una vez con GitHub CLI → `gh auth login` (web). Comprobar: `gh auth status`.
 
-1. Subir el número de versión en `package.json` (ej. `1.9.0` → `1.10.0`) y en el pie de `shell.html`.
+1. Subir el número de versión en `package.json` (ej. `1.9.0` → `1.10.0`).
+   El pie de la app la muestra solo (la lee de la propia app); ya no hay que tocar `shell.html`.
 2. Compilar y publicar (usa tu sesión de `gh`, sin pegar tokens):
    ```
    cd ~/Downloads/"programa asesoria"
@@ -52,8 +53,13 @@ programa, la descargará sola y ofrecerá *Reiniciar ahora / Más tarde*.
 
 ---
 
+## Icono de la app
+El icono (recibo con distintivo €) se genera con `build/generar_icono.py` (Pillow):
+produce `build/icon.ico` (el del .exe y los accesos directos) y `logo.png` (el del
+menú lateral). Si se quiere cambiar el diseño, editar ese script y volver a ejecutarlo.
+
 ## Pendiente / hoja de ruta (ideas)
-- Logo de la gestoría en la cabecera del aviso + icono propio del .exe.
+- Logo de la gestoría en la cabecera del aviso.
 - Plantillas guardables ("Renta a devolver", "Trimestre IVA", …).
 - Historial de avisos generados.
 - Numeración correlativa real en Honorarios.

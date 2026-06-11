@@ -1,7 +1,7 @@
 {
   "name": "notas-asesoria",
   "productName": "notas asesoria",
-  "version": "1.12.2",
+  "version": "1.13.0",
   "description": "Herramientas de gestoría: Resultado IRPF y Honorarios",
   "author": "Asesoría",
   "main": "main.js",
@@ -32,9 +32,11 @@
       "preload.js",
       "shell.html",
       "IRPF_2025_Pro.html",
-      "Honorarios_Gestoria_Pro.html"
+      "Honorarios_Gestoria_Pro.html",
+      "logo.png"
     ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",

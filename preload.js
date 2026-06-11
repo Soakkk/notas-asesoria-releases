@@ -6,5 +6,6 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('exportAPI', {
   run: (payload) => ipcRenderer.invoke('aviso-export', payload),
   saveJSON: (defaultName, content) => ipcRenderer.invoke('aviso-save-json', { defaultName, content }),
-  openJSON: () => ipcRenderer.invoke('aviso-open-json')
+  openJSON: () => ipcRenderer.invoke('aviso-open-json'),
+  version: () => ipcRenderer.invoke('app-version')
 });

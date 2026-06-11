@@ -22,16 +22,20 @@ body{
   position:sticky;top:0;z-index:100;flex-shrink:0;
 }
 .app-title{font-size:13px;font-weight:600;color:#f0f0f0;letter-spacing:.02em;}
-.sep{width:1px;height:20px;background:#2a2a2a;}
-.tab-btn{font-size:12px;padding:5px 11px;border-radius:6px;border:none;background:transparent;color:#555;cursor:pointer;transition:all .15s;}
+.sep{width:1px;height:20px;background:#2a2f38;}
+.tab-btn{font-size:12px;padding:5px 11px;border-radius:6px;border:none;background:transparent;color:#8b919c;cursor:pointer;transition:all .15s;}
 .tab-btn.active{background:#2a3140;color:#dbe9ff;}
+.tab-btn:hover:not(.active){color:#c3c9d2;}
 .topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
-.xbtn{font-size:12px;font-weight:500;padding:6px 14px;border-radius:7px;cursor:pointer;border:none;transition:opacity .15s;}
+.xbtn{font-size:12px;font-weight:500;padding:6px 14px;border-radius:7px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s;}
 .xbtn:active{opacity:.7;}
-.xjpg{background:#f0f0f0;color:#111;}
-.xpdf{background:#1e3a5f;color:#a8c8f0;border:1px solid #2a4a70;}
-.xcopy{background:#1e4a2e;color:#5adf8a;border:1px solid #2a5a3a;}
-#xmsg{font-size:11px;color:#444;}
+.xcopy{background:#2f9e5b;color:#fff;font-weight:600;}
+.xcopy:hover{background:#3bb46c;}
+.xjpg{background:#22262e;color:#e8eaed;border-color:#3a414d;}
+.xjpg:hover{background:#2a3038;border-color:#48515c;}
+.xpdf{background:#22262e;color:#e8eaed;border-color:#3a414d;}
+.xpdf:hover{background:#2a3038;border-color:#48515c;}
+#xmsg{font-size:11px;color:#8b919c;}
 
 .warn{font-size:10px;color:#ff9a9a;margin:1px 0 5px 90px;line-height:1.3;display:none;}
 .recovered{font-size:10px;color:#6fdc9a;margin:1px 0 6px 90px;line-height:1.35;display:none;}
@@ -45,111 +49,111 @@ body{
   overflow-y:auto;flex-shrink:0;
 }
 .sidebar::-webkit-scrollbar{width:4px;}
-.sidebar::-webkit-scrollbar-thumb{background:#222;border-radius:2px;}
+.sidebar::-webkit-scrollbar-thumb{background:#2a2f38;border-radius:2px;}
 .tab-panel{display:none;padding:1.25rem;}
 .tab-panel.active{display:block;}
 
 .sec{margin-bottom:1.25rem;}
 .sec-title{
   font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-  color:#333;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #1a1a1a;
+  color:#8b919c;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #2a2f38;
 }
 .field{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
-.field label{font-size:11px;color:#aaa;min-width:82px;flex-shrink:0;}
+.field label{font-size:11px;color:#a8aeb9;min-width:82px;flex-shrink:0;}
 .field input[type=text],.field input[type=number],.field select,.field input[type=color]{
-  flex:1;font-size:13px;color:#ffffff;background:#2a2a2a;
-  border:1px solid #4a4a4a;border-radius:5px;padding:7px 10px;outline:none;
+  flex:1;font-size:13px;color:#ffffff;background:#22262e;
+  border:1px solid #3a414d;border-radius:5px;padding:7px 10px;outline:none;
   color-scheme:dark;
 }
-.field input::placeholder{color:#888;font-style:italic;}
-.field select option{background:#2a2a2a;color:#fff;}
+.field input::placeholder{color:#7d8590;font-style:italic;}
+.field select option{background:#22262e;color:#fff;}
 .field input[type=color]{padding:2px 4px;height:28px;cursor:pointer;}
-.field input:focus,.field select:focus{border-color:#6a6a6a;background:#333;}
+.field input:focus,.field select:focus{border-color:#5b9cf0;background:#262b33;}
 
 .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
-.toggle-label{font-size:12px;color:#999;}
-.tog{width:34px;height:19px;background:#222;border-radius:10px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
-.tog.on{background:#1e4a2e;}
-.tog::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#444;transition:all .2s;}
-.tog.on::after{left:17px;background:#4adf7a;}
+.toggle-label{font-size:12px;color:#a8aeb9;}
+.tog{width:34px;height:19px;background:#2a2f38;border-radius:10px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+.tog.on{background:#1d4a30;}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#5a606b;transition:all .2s;}
+.tog.on::after{left:17px;background:#4adf8a;}
 
 .sbtn{
   width:100%;padding:7px;font-size:12px;font-weight:500;border-radius:6px;
-  cursor:pointer;border:1px solid #222;background:transparent;color:#666;
+  cursor:pointer;border:1px solid #3a414d;background:transparent;color:#a8aeb9;
   margin-top:5px;transition:all .15s;
 }
-.sbtn:hover{border-color:#333;color:#aaa;}
-.sbtn.primary{background:#1e3a1e;color:#4adf7a;border-color:#2a5a2a;}
+.sbtn:hover{border-color:#48515c;color:#e8eaed;}
+.sbtn.primary{background:#1d3a2a;color:#4adf8a;border-color:#2a5a3a;}
 
 .range-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
-.range-row label{font-size:11px;color:#888;min-width:60px;}
-.range-row input[type=range]{flex:1;accent-color:#4a8a6a;}
-.range-val{font-size:11px;color:#aaa;min-width:32px;text-align:right;}
+.range-row label{font-size:11px;color:#8b919c;min-width:60px;}
+.range-row input[type=range]{flex:1;accent-color:#5b9cf0;}
+.range-val{font-size:11px;color:#a8aeb9;min-width:32px;text-align:right;}
 
 .venc-chip{
   font-size:10px;padding:4px 8px;border-radius:12px;
-  background:#1c1c1c;color:#999;border:1px solid #2a2a2a;
+  background:#22262e;color:#a8aeb9;border:1px solid #3a414d;
   cursor:pointer;transition:all .15s;
 }
-.venc-chip:hover{border-color:#4a4a4a;color:#ddd;}
+.venc-chip:hover{border-color:#48515c;color:#e8eaed;}
 
 /* SERVICES LIST */
 .svc-filter-chip{
   font-size:11px;font-weight:500;padding:4px 10px;border-radius:14px;
-  background:#1c1c1c;color:#999;border:1px solid #2a2a2a;
+  background:#22262e;color:#a8aeb9;border:1px solid #3a414d;
   cursor:pointer;transition:all .15s;white-space:nowrap;
 }
-.svc-filter-chip:hover{border-color:#4a4a4a;color:#ddd;}
-.svc-filter-chip.active{background:#1e3a4a;color:#5ad0ff;border-color:#2a5a7a;}
-.svc-filter-chip.active-sel{background:#1e3a1e;color:#4adf7a;border-color:#2a5a2a;}
+.svc-filter-chip:hover{border-color:#48515c;color:#e8eaed;}
+.svc-filter-chip.active{background:#1f3350;color:#9cc4f5;border-color:#2f4d75;}
+.svc-filter-chip.active-sel{background:#1d3a2a;color:#4adf8a;border-color:#2a5a3a;}
 
 .disc-preset{
   font-size:11px;font-weight:500;padding:6px 10px;border-radius:6px;
-  background:#1c1c1c;color:#bbb;border:1px solid #333;
+  background:#22262e;color:#c3c9d2;border:1px solid #3a414d;
   cursor:pointer;transition:all .15s;
 }
-.disc-preset:hover{background:#252525;border-color:#4a4a4a;color:#fff;}
+.disc-preset:hover{background:#2a3038;border-color:#48515c;color:#fff;}
 .disc-preset:active{transform:scale(0.97);}
 
 .svc-list{display:flex;flex-direction:column;gap:5px;}
 .svc-item{
   display:flex;align-items:center;gap:8px;
-  background:#242424;border:1px solid #3a3a3a;border-radius:6px;
+  background:#22262e;border:1px solid #2f3641;border-radius:6px;
   padding:8px 10px;
 }
-.svc-item input[type=checkbox]{accent-color:#4adf7a;width:15px;height:15px;flex-shrink:0;cursor:pointer;}
-.svc-name{flex:1;font-size:12px;color:#e8e8e8;line-height:1.35;word-break:break-word;cursor:pointer;user-select:none;}
-.svc-item:hover{border-color:#4a4a4a;background:#2a2a2a;}
+.svc-item input[type=checkbox]{accent-color:#4adf8a;width:15px;height:15px;flex-shrink:0;cursor:pointer;}
+.svc-name{flex:1;font-size:12px;color:#e8eaed;line-height:1.35;word-break:break-word;cursor:pointer;user-select:none;}
+.svc-item:hover{border-color:#3a414d;background:#262b33;}
 .svc-qty{
-  font-size:12px;color:#ffffff;background:#1e1e1e;border:1px solid #3a3a3a;
+  font-size:12px;color:#ffffff;background:#1b1e24;border:1px solid #3a414d;
   border-radius:4px;padding:5px 4px;width:38px;text-align:center;outline:none;
   color-scheme:dark;flex-shrink:0;-moz-appearance:textfield;
 }
 .svc-qty::-webkit-outer-spin-button,.svc-qty::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
-.svc-qty:focus{border-color:#6a6a6a;}
+.svc-qty:focus{border-color:#5b9cf0;}
 .svc-price{
-  font-size:13px;color:#ffffff;background:#2a2a2a;border:1px solid #4a4a4a;
+  font-size:13px;color:#ffffff;background:#1b1e24;border:1px solid #3a414d;
   border-radius:4px;padding:5px 8px;width:68px;text-align:right;outline:none;font-weight:500;
   color-scheme:dark;flex-shrink:0;-moz-appearance:textfield;
 }
 .svc-price::-webkit-outer-spin-button,.svc-price::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
-.svc-price:focus{border-color:#6a6a6a;background:#333;}
-.svc-del{background:transparent;border:none;color:#888;cursor:pointer;font-size:16px;padding:0 2px;line-height:1;flex-shrink:0;}
-.svc-del:hover{color:#e04040;}
+.svc-price:focus{border-color:#5b9cf0;background:#22262e;}
+.svc-del{background:transparent;border:none;color:#8b919c;cursor:pointer;font-size:16px;padding:0 2px;line-height:1;flex-shrink:0;}
+.svc-del:hover{color:#ff7a7a;}
 
 .add-svc{
   display:flex;gap:6px;margin-top:6px;
 }
 .add-svc input{
-  flex:1;font-size:13px;color:#ffffff;background:#2a2a2a;
-  border:1px solid #4a4a4a;border-radius:5px;padding:7px 10px;outline:none;
+  flex:1;font-size:13px;color:#ffffff;background:#22262e;
+  border:1px solid #3a414d;border-radius:5px;padding:7px 10px;outline:none;
   color-scheme:dark;
 }
-.add-svc input::placeholder{color:#888;font-style:italic;}
-.add-svc input:focus{border-color:#6a6a6a;background:#333;}
+.add-svc input::placeholder{color:#7d8590;font-style:italic;}
+.add-svc input:focus{border-color:#5b9cf0;background:#262b33;}
 .add-svc button{
-  font-size:12px;padding:7px 12px;border-radius:5px;border:1px solid #2a5a2a;
-  background:#1e3a1e;color:#4adf7a;cursor:pointer;white-space:nowrap;
+  font-size:12px;padding:7px 12px;border-radius:5px;border:1px solid #2a5a3a;
+  background:#1d3a2a;color:#4adf8a;cursor:pointer;white-space:nowrap;
 }
 
 /* PREVIEW */
@@ -286,11 +290,11 @@ body{
     <p class="sec-title">Catálogo de servicios</p>
 
     <input type="text" id="svc-search" placeholder="🔍 Buscar servicio..." oninput="buildSvcList()"
-      style="width:100%;font-size:13px;color:#fff;background:#2a2a2a;border:1px solid #4a4a4a;border-radius:6px;padding:8px 10px;outline:none;margin-bottom:8px;color-scheme:dark;">
+      style="width:100%;font-size:13px;color:#fff;background:#22262e;border:1px solid #3a414d;border-radius:6px;padding:8px 10px;outline:none;margin-bottom:8px;color-scheme:dark;">
 
     <div id="svc-filters" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;"></div>
 
-    <div id="svc-counter" style="font-size:11px;color:#666;margin-bottom:6px;"></div>
+    <div id="svc-counter" style="font-size:11px;color:#8b919c;margin-bottom:6px;"></div>
 
     <div class="svc-list" id="svc-list"></div>
   </div>
@@ -348,7 +352,7 @@ body{
     <div class="field"><label>Número</label><input type="text" id="doc-num" placeholder="2026/0001" oninput="render()"></div>
     <div class="field"><label>Próximo nº</label><input type="number" id="seq-next" min="1" step="1" value="1" title="Número por el que empieza tu numeración. Ponlo donde quieras (ej. 143) y la app irá sumando 1 en cada documento que emitas." onchange="onSeqNextChange()"></div>
     <button onclick="usarNumeroCorrelativo()" style="font-size:11px;color:#5ad0ff;background:transparent;border:1px solid #2a5a7a;border-radius:5px;padding:5px 10px;cursor:pointer;margin:2px 0 4px 90px;">Poner nº correlativo</button>
-    <p style="font-size:10px;color:#3a3a3a;margin:0 0 8px 90px;line-height:1.5;">Correlativo automático: avanza solo al exportar. El año sale de la fecha del equipo.</p>
+    <p style="font-size:10px;color:#8b919c;margin:0 0 8px 90px;line-height:1.5;">Correlativo automático: avanza solo al exportar. El año sale de la fecha del equipo.</p>
     <div class="field"><label>Fecha</label><input type="text" id="doc-fecha" oninput="render()"></div>
   </div>
   <div class="sec">
@@ -370,7 +374,7 @@ body{
     </div>
     <div class="field" style="margin-top:6px;"><label>Nota final</label>
       <textarea id="doc-nota" placeholder="Gracias por confiar en nosotros…" oninput="render()"
-        style="flex:1;font-size:13px;color:#ffffff;background:#2a2a2a;border:1px solid #4a4a4a;border-radius:5px;padding:7px 10px;outline:none;resize:vertical;min-height:48px;font-family:inherit;color-scheme:dark;"></textarea>
+        style="flex:1;font-size:13px;color:#ffffff;background:#22262e;border:1px solid #3a414d;border-radius:5px;padding:7px 10px;outline:none;resize:vertical;min-height:48px;font-family:inherit;color-scheme:dark;"></textarea>
     </div>
   </div>
 </div>
@@ -422,7 +426,7 @@ body{
       <input type="range" id="d-size-body" min="11" max="16" value="13" oninput="render()">
       <span class="range-val" id="dv-size-body">13px</span>
     </div>
-    <button onclick="resetSizes()" style="font-size:11px;color:#888;background:transparent;border:none;cursor:pointer;margin-top:2px;">↺ Restaurar tamaños</button>
+    <button onclick="resetSizes()" style="font-size:11px;color:#8b919c;background:transparent;border:none;cursor:pointer;margin-top:2px;">↺ Restaurar tamaños</button>
   </div>
 
   <div class="sec">
@@ -430,7 +434,7 @@ body{
     <div class="field"><label>Destinatario</label><input type="color" id="dc-cliente" value="#1a1814" oninput="render()"></div>
     <div class="field"><label>Conceptos</label><input type="color" id="dc-concepto" value="#2a2420" oninput="render()"></div>
     <div class="field"><label>Total</label><input type="color" id="dc-total" value="#1a1814" oninput="render()"></div>
-    <button onclick="resetColores()" style="font-size:11px;color:#888;background:transparent;border:none;cursor:pointer;margin-top:2px;">↺ Restaurar colores</button>
+    <button onclick="resetColores()" style="font-size:11px;color:#8b919c;background:transparent;border:none;cursor:pointer;margin-top:2px;">↺ Restaurar colores</button>
   </div>
 
   <div class="sec">
@@ -625,12 +629,12 @@ function buildSvcList(){
 
   var html = '';
   if(filtered.length===0){
-    html = '<p style="font-size:12px;color:#555;text-align:center;padding:20px 0;font-style:italic;">Ningún servicio coincide con el filtro o la búsqueda.</p>';
+    html = '<p style="font-size:12px;color:#8b919c;text-align:center;padding:20px 0;font-style:italic;">Ningún servicio coincide con el filtro o la búsqueda.</p>';
   } else {
     Object.keys(cats).forEach(function(cat){
       html += '<p style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5a5a5a;margin:12px 0 6px;">' + cat + '</p>';
       // Header row
-      html += '<div style="display:flex;gap:8px;padding:0 10px 2px;font-size:9px;color:#444;font-weight:600;letter-spacing:.08em;text-transform:uppercase;">'+
+      html += '<div style="display:flex;gap:8px;padding:0 10px 2px;font-size:9px;color:#7d8590;font-weight:600;letter-spacing:.08em;text-transform:uppercase;">'+
         '<span style="width:15px;flex-shrink:0;"></span>'+
         '<span style="flex:1;">Servicio</span>'+
         '<span style="width:38px;text-align:center;flex-shrink:0;">Cant.</span>'+
