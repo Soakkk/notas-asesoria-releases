@@ -1,24 +1,26 @@
 {
   "name": "notas-asesoria",
-  "productName": "notas asesoria",
-  "version": "1.13.0",
+  "productName": "Notas Asesoría",
+  "version": "1.14.0",
   "description": "Herramientas de gestoría: Resultado IRPF y Honorarios",
   "author": "Asesoría",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "test": "node tests/output-regression.js"
   },
   "dependencies": {
     "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^33.0.0",
-    "electron-builder": "24.13.1"
+    "electron-builder": "24.13.1",
+    "jsdom": "^26.1.0"
   },
   "build": {
     "appId": "com.asesoria.notas",
-    "productName": "notas asesoria",
+    "productName": "Notas Asesoría",
     "publish": [
       {
         "provider": "github",
@@ -40,7 +42,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
@@ -49,7 +53,7 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "notas asesoria"
+      "shortcutName": "Notas Asesoría"
     }
   }
 }

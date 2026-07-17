@@ -236,23 +236,77 @@ body{
   padding:.85rem 1.5rem;font-size:11px;text-align:center;line-height:1.6;
   color:rgba(255,255,255,.5);border-top:1px solid rgba(255,255,255,.1);
 }
+
+/* INTERFAZ DE TRABAJO 2026
+   Estas reglas organizan los controles sin alterar la tarjeta #preview-card. */
+body{background:#eef2f5;color:#18324b;color-scheme:light;}
+.topbar{
+  height:76px;padding:0 22px;background:#fff;border-bottom:1px solid #dce4ea;
+  gap:7px;box-shadow:0 3px 12px rgba(12,42,67,.06);
+}
+.app-title{font-size:16px;color:#0b3159;font-weight:750;margin-right:8px;}
+.sep{display:none;}
+.tab-btn{font-size:12px;padding:8px 11px;border-radius:9px;color:#607386;font-weight:650;}
+.tab-btn.active{background:#e9f1f7;color:#0b3159;box-shadow:inset 0 0 0 1px #d5e2ec;}
+.tab-btn:hover:not(.active){color:#0b3159;background:#f4f7f9;}
+.topbar-right{gap:7px;}
+.workflow-summary{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#758696;margin-right:5px;}
+.xbtn{padding:8px 12px;border-radius:9px;font-size:12px;}
+.xnew{background:#fff;color:#0b3159;border-color:#cbd8e2;}
+.xnew:hover{background:#f4f7f9;border-color:#9eb5c6;}
+.xcopy{background:#0b3159;color:#fff;}.xcopy:hover{background:#174d78;}
+.xjpg{background:#fff;color:#0b3159;border-color:#cbd8e2;}.xjpg:hover{background:#f4f7f9;border-color:#9eb5c6;}
+.xpdf{background:#287a55;color:#fff;border-color:#287a55;}.xpdf:hover{background:#1f6747;border-color:#1f6747;}
+#xmsg{color:#5c7183;}
+.workspace{height:calc(100vh - 76px);background:#eef2f5;}
+.sidebar{width:410px;background:#f7f9fb;border-right:1px solid #dce4ea;padding:12px;}
+.sidebar::-webkit-scrollbar-thumb{background:#c8d3dc;}
+.tab-panel{padding:4px;}
+.sec{background:#fff;border:1px solid #dce4ea;border-radius:13px;padding:14px;margin-bottom:10px;box-shadow:0 2px 7px rgba(12,42,67,.035);}
+.sec-title{font-size:10px;color:#0b3159;border-bottom:0;margin-bottom:11px;padding-bottom:0;letter-spacing:.11em;}
+.field{align-items:flex-start;margin-bottom:9px;gap:10px;}
+.field label{font-size:11px;color:#536b7e;min-width:90px;padding-top:9px;font-weight:650;}
+.field input[type=text],.field input[type=number],.field select,.field input[type=color]{
+  color:#18324b;background:#f8fafb;border:1px solid #cad6df;border-radius:8px;padding:8px 10px;color-scheme:light;
+}
+.field input::placeholder{color:#9aa9b5;}.field select option{background:#fff;color:#18324b;}
+.field input:focus,.field select:focus{border-color:#4d84ac;background:#fff;box-shadow:0 0 0 3px rgba(60,126,174,.1);}
+.warn{margin-left:100px}.recovered{margin-left:100px;color:#287a55;}
+.toggle-label{color:#536b7e;font-weight:600;}.tog{background:#d2dbe2;}.tog.on{background:#287a55;}.tog::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);}.tog.on::after{background:#fff;}
+.sbtn{border-color:#cad6df;background:#fff;color:#36546b;border-radius:8px;padding:9px;}.sbtn:hover{border-color:#8da7ba;color:#0b3159;background:#f6f9fb;}.sbtn.primary{background:#e9f5ef;color:#216a49;border-color:#b9dbc9;}
+.range-row label,.range-val{color:#607386}.range-row input[type=range]{accent-color:#174d78;}
+.venc-chip,.svc-filter-chip,.disc-preset{background:#f4f7f9;color:#526b7e;border-color:#ccd8e0;}
+.venc-chip:hover,.svc-filter-chip:hover,.disc-preset:hover{background:#fff;color:#0b3159;border-color:#8da7ba;}
+.svc-filter-chip.active{background:#e5f0f8;color:#174d78;border-color:#aac8dc;}.svc-filter-chip.active-sel{background:#e8f5ee;color:#216a49;border-color:#acd5bf;}
+#svc-search{color:#18324b!important;background:#f8fafb!important;border-color:#cad6df!important;color-scheme:light!important;border-radius:8px!important;}
+#svc-counter{color:#718496!important;}
+.svc-item{background:#f8fafb;border-color:#d6e0e7;border-radius:9px;padding:9px 10px;}.svc-item:hover{background:#fff;border-color:#afc2d0;}
+.svc-name{color:#253f54}.svc-item input[type=checkbox]{accent-color:#287a55;}
+.svc-qty,.svc-price{color:#18324b;background:#fff;border-color:#cad6df;color-scheme:light;}.svc-qty:focus,.svc-price:focus{border-color:#4d84ac;background:#fff;}
+.svc-del{color:#8496a3}.svc-del:hover{color:#b93b3b;}
+.add-svc input{color:#18324b;background:#f8fafb;border-color:#cad6df;color-scheme:light;border-radius:8px;}.add-svc input::placeholder{color:#9aa9b5}.add-svc input:focus{border-color:#4d84ac;background:#fff;}.add-svc button{background:#e9f5ef;color:#216a49;border-color:#b9dbc9;border-radius:8px;}
+.preview-area{background:#e7edf2;padding:28px;}.preview-area::-webkit-scrollbar-thumb{background:#bdcbd5;border-color:#e7edf2;}
+.zoom-bar{background:rgba(255,255,255,.96);border-color:#c9d5de;box-shadow:0 6px 20px rgba(12,42,67,.16);}.zoom-bar button{color:#18324b}.zoom-bar button:hover{background:#edf3f7;color:#0b3159}.zoom-bar .zoom-val{color:#607386}.zoom-bar .zoom-sep{background:#d6e0e7;}
+@media(max-width:1120px){.workflow-summary{display:none}.sidebar{width:380px}.tab-btn{padding:8px 8px}.xbtn{padding:8px 9px}}
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <span class="app-title">Honorarios · Gestoría Pro</span>
+  <span class="app-title">Honorarios</span>
   <div class="sep"></div>
-  <button class="tab-btn active" onclick="switchTab('cliente',this)">Cliente</button>
-  <button class="tab-btn" onclick="switchTab('servicios',this)">Servicios</button>
-  <button class="tab-btn" onclick="switchTab('documento',this)">Documento</button>
-  <button class="tab-btn" onclick="switchTab('diseno',this)">Diseño</button>
-  <button class="tab-btn" onclick="switchTab('asesoria',this)">Gestoría</button>
+  <button class="tab-btn active" onclick="switchTab('cliente',this)">1 · Cliente</button>
+  <button class="tab-btn" onclick="switchTab('servicios',this)">2 · Servicios</button>
+  <button class="tab-btn" onclick="switchTab('documento',this)">3 · Documento</button>
+  <button class="tab-btn" onclick="switchTab('diseno',this)">4 · Diseño</button>
+  <button class="tab-btn" onclick="switchTab('asesoria',this)">5 · Gestoría</button>
   <div class="topbar-right">
+    <span class="workflow-summary" id="workflow-summary">Complete cliente y seleccione servicios</span>
     <span id="xmsg"></span>
-    <button class="xbtn xcopy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
-    <button class="xbtn xjpg" onclick="saveImage()">Guardar imagen</button>
-    <button class="xbtn xpdf" onclick="exportPdf()">Guardar PDF</button>
+    <button class="xbtn xnew" onclick="nuevoDocumento()" title="Preparar otro documento">Nuevo</button>
+    <button class="xbtn xcopy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar</button>
+    <button class="xbtn xjpg" onclick="saveImage()">Imagen</button>
+    <button class="xbtn xpdf" onclick="exportPdf()">PDF</button>
   </div>
 </div>
 
@@ -941,7 +995,31 @@ function render(){
     '</div>'+
     footerHtml;
 
+  var workflowSummary = document.getElementById('workflow-summary');
+  if(workflowSummary){
+    var summaryParts = [];
+    if(clNombre) summaryParts.push(clNombre);
+    if(selected.length) summaryParts.push(selected.length+' servicio'+(selected.length===1?'':'s'));
+    if(selected.length) summaryParts.push(fmtE(total));
+    workflowSummary.textContent = summaryParts.length
+      ? summaryParts.join(' · ')
+      : 'Complete cliente y seleccione servicios';
+  }
+
   runValidations();
+}
+
+function nuevoDocumento(){
+  var tieneDatos = gv('cl-nombre') || gv('cl-dni') || services.some(function(s){return s.checked;});
+  if(tieneDatos && !confirm('¿Preparar un documento nuevo? Se limpiarán el cliente y los servicios seleccionados.')) return;
+  ['cl-nombre','cl-dni','cl-dir','cl-iban'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('cl-venc').value='Al recibir';
+  document.getElementById('desc-pct').value='0';
+  document.getElementById('doc-nota').value='';
+  services.forEach(function(s){ s.checked=false; s.qty=1; });
+  buildSvcList();
+  render();
+  document.getElementById('cl-nombre').focus();
 }
 
 function setVenc(txt){

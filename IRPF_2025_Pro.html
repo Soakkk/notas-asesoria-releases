@@ -245,6 +245,54 @@ body {
 /* ghost placeholders */
 .ghost { font-style: italic; opacity: 0.25; }
 
+/* ── INTERFAZ DE TRABAJO 2026 ──
+   Estas reglas afectan solo a los controles. La tarjeta #preview-card y sus
+   clases de salida permanecen intactas y están protegidas por tests. */
+body{background:#f4f6f8;color:#17314d;color-scheme:light;}
+.topbar{
+  height:76px;padding:10px 18px;background:#fff;border-bottom:1px solid #d8e0e8;
+  gap:8px;box-shadow:0 3px 14px rgba(27,55,82,.06);
+}
+.topbar-title{font-size:16px;color:#0b3159;font-weight:750;margin-right:8px;}
+.topbar-sep{display:none;}
+.tab-btn{
+  font-size:12px;font-weight:650;padding:9px 12px;border:1px solid #d8e0e8;
+  border-radius:9px;background:#fff;color:#60758a;
+}
+.tab-btn.active{background:#eaf3fb;color:#0b3159;border-color:#b8d2e8;box-shadow:inset 0 0 0 1px #d3e5f3;}
+.tab-btn:hover:not(.active){color:#0b3159;background:#f4f8fb;}
+.topbar-right{align-items:center;gap:7px;}
+#workflow-summary{font-size:11px;color:#60758a;max-width:180px;text-align:right;line-height:1.25;margin-right:3px;}
+.new-btn{font-size:12px;font-weight:650;padding:8px 11px;border-radius:8px;border:1px solid #cbd7e2;background:#fff;color:#294b6d;cursor:pointer;}
+.new-btn:hover{background:#f3f7fa;}
+.export-btn{padding:8px 12px;border-radius:8px;}
+.export-copy{background:#0b3159;}.export-copy:hover{background:#164a79;}
+.export-jpg{background:#fff;color:#294b6d;border-color:#cbd7e2;}.export-jpg:hover{background:#f3f7fa;border-color:#9eb5c9;}
+.export-pdf{background:#22845b;color:#fff;border-color:#22845b;}.export-pdf:hover{background:#1b6d4b;border-color:#1b6d4b;}
+.workspace{height:calc(100vh - 76px);background:#f4f6f8;}
+.sidebar{width:370px;background:#f7f6f3;border-right:1px solid #d8e0e8;padding:0;}
+.sidebar::-webkit-scrollbar-thumb{background:#c4d0db;}
+.tab-panel.active{padding:16px;}
+.sec{background:#fff;border:1px solid #d8e0e8;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(24,55,82,.035);}
+.sec-title{font-size:10px;color:#0b3159;border-color:#e3e9ef;margin-bottom:12px;}
+.field{align-items:flex-start;margin-bottom:9px;}
+.field label{color:#526b82;min-width:92px;padding-top:9px;font-weight:600;}
+.field input[type=text],.field input[type=number],.field select,.field input[type=color]{
+  color:#17314d;background:#fff;border-color:#cbd7e2;border-radius:8px;padding:9px 10px;color-scheme:light;
+}
+.field input:focus,.field select:focus{border-color:#1976c9;background:#fff;box-shadow:0 0 0 3px rgba(25,118,201,.11);}
+.field input::placeholder{color:#93a4b4;}.field select option{background:#fff;color:#17314d;}
+.toggle-label{color:#526b82;font-weight:600;}.toggle{background:#cbd7e2;}.toggle.on{background:#b9ddce;}.toggle::after{background:#8396a8;}.toggle.on::after{background:#22845b;}
+.disc-preset{background:#f3f7fa;color:#294b6d;border-color:#cbd7e2;}.disc-preset:hover{background:#eaf3fb;color:#0b3159;border-color:#9eb5c9;}
+#f-nota{color:#17314d!important;background:#fff!important;border-color:#cbd7e2!important;color-scheme:light!important;}
+.range-row label{color:#60758a;min-width:92px}.range-row input[type=range]{accent-color:#1976c9}.range-val{color:#60758a}
+.font-preview{background:#f7f9fb;border-color:#d8e0e8;color:#294b6d;}
+.warn{color:#c94747;margin-left:100px}.recovered{color:#22845b;margin-left:100px}
+.preview-area{padding:26px;background:#eef2f5;}
+.preview-area::-webkit-scrollbar-thumb{background:#becbd6;border-color:#eef2f5;}
+.zoom-bar{background:rgba(255,255,255,.97);border-color:#cbd7e2;box-shadow:0 6px 20px rgba(25,55,82,.14);}
+.zoom-bar button{color:#294b6d}.zoom-bar button:hover{background:#eaf3fb;color:#0b3159}.zoom-bar .zoom-val{color:#60758a}.zoom-bar .zoom-sep{background:#d8e0e8}
+
 @media print { .topbar,.sidebar { display:none; } .preview-area { padding:0; } }
 </style>
 </head>
@@ -252,16 +300,18 @@ body {
 
 <!-- TOP BAR -->
 <div class="topbar">
-  <span class="topbar-title">IRPF 2025 · Pro</span>
+  <span class="topbar-title">Resultado IRPF</span>
   <div class="topbar-sep"></div>
-  <button class="tab-btn active" onclick="switchTab('datos',this)">Datos</button>
-  <button class="tab-btn" onclick="switchTab('diseno',this)">Diseño</button>
-  <button class="tab-btn" onclick="switchTab('asesoria',this)">Gestoría</button>
+  <button class="tab-btn active" onclick="switchTab('datos',this)">1 · Datos</button>
+  <button class="tab-btn" onclick="switchTab('diseno',this)">2 · Diseño</button>
+  <button class="tab-btn" onclick="switchTab('asesoria',this)">3 · Gestoría</button>
   <div class="topbar-right">
+    <span id="workflow-summary">Complete nombre, resultado e importe</span>
     <span id="export-msg"></span>
-    <button class="export-btn export-copy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar imagen</button>
-    <button class="export-btn export-jpg" onclick="saveImage()">Guardar imagen</button>
-    <button class="export-btn export-pdf" onclick="exportPdf()">Guardar PDF</button>
+    <button class="new-btn" onclick="nuevoAviso()">Nuevo</button>
+    <button class="export-btn export-copy" onclick="copyToClipboard()" title="Copiar imagen al portapapeles">Copiar</button>
+    <button class="export-btn export-jpg" onclick="saveImage()">Imagen</button>
+    <button class="export-btn export-pdf" onclick="exportPdf()">PDF</button>
   </div>
 </div>
 
@@ -822,6 +872,16 @@ function render(){
     '</div>'+
     asesoriaHtml;
 
+  var workflowSummary = document.getElementById('workflow-summary');
+  if(workflowSummary){
+    var summaryParts = [];
+    if(nombre) summaryParts.push(nombre);
+    if(!isNaN(imp)) summaryParts.push(resLabel+' · '+fmt(imp));
+    workflowSummary.textContent = summaryParts.length
+      ? summaryParts.join(' · ')
+      : 'Complete nombre, resultado e importe';
+  }
+
   runValidations();
 }
 
@@ -845,6 +905,19 @@ function requestExport(mode){
 function copyToClipboard(){ requestExport('clipboard'); }
 function saveImage(){ requestExport('png'); }
 function exportPdf(){ requestExport('pdf'); }
+
+function nuevoAviso(){
+  var tieneDatos = gv('f-nombre') || gv('f-dni') || gv('f-importe') || gv('f-iban');
+  if(tieneDatos && !window.confirm('¿Preparar un aviso IRPF nuevo? Se limpiarán únicamente los datos del cliente actual.')) return;
+  ['f-nombre','f-dni','f-conyuge','f-dni2','f-importe','f-iban','f-nota'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('f-tipo').value='pagar';
+  if(conjunta) toggleConjunta();
+  if(!fracciona) toggleFracciona();
+  render();
+  document.getElementById('f-nombre').focus();
+}
 
 // Atajos: Ctrl/Cmd+Shift+C copiar · Ctrl/Cmd+S imagen · Ctrl/Cmd+P PDF
 document.addEventListener('keydown', function(e){

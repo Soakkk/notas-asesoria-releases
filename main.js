@@ -48,8 +48,8 @@ function createWindow() {
     height: 860,
     minWidth: 960,
     minHeight: 640,
-    backgroundColor: '#15171c',
-    title: 'notas asesoria',
+    backgroundColor: '#eef2f5',
+    title: 'Notas Asesoría',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
