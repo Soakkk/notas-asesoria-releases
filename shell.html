@@ -127,6 +127,7 @@
 
       <div class="side-config">
         <span class="nav-label">Configuración</span>
+        <button class="mini-btn" id="btn-update" title="Comprobar si existe una versión nueva"><span class="ic">↻</span> Actualizar</button>
         <button class="mini-btn" id="btn-backup" title="Guardar configuración"><span class="ic">↓</span> Guardar configuración</button>
         <button class="mini-btn" id="btn-restore" title="Restaurar configuración"><span class="ic">↺</span> Restaurar</button>
       </div>
@@ -268,6 +269,25 @@
 
     document.getElementById('btn-backup').addEventListener('click', backupConfig);
     document.getElementById('btn-restore').addEventListener('click', restoreConfig);
+    document.getElementById('btn-update').addEventListener('click', function () {
+      if (!window.exportAPI || !window.exportAPI.checkUpdates) { setStatus('Comprobación disponible en la app instalada.', 'err'); return; }
+      setStatus('Buscando actualizaciones…', 'busy');
+      window.exportAPI.checkUpdates().then(function (r) {
+        if (!r || !r.ok) setStatus((r && r.error) || 'No se pudo comprobar la actualización.', 'err');
+      });
+    });
+
+    if (window.exportAPI && window.exportAPI.onUpdateStatus) {
+      window.exportAPI.onUpdateStatus(function (u) {
+        if (!u) return;
+        if (u.state === 'checking') setStatus('Buscando actualizaciones…', 'busy');
+        else if (u.state === 'available') setStatus('Versión ' + u.version + ' disponible · iniciando descarga…', 'busy');
+        else if (u.state === 'progress') setStatus('Descargando actualización · ' + u.percent + '%', 'busy');
+        else if (u.state === 'downloaded') setStatus('Actualización ' + u.version + ' lista para instalar', 'ok');
+        else if (u.state === 'current') setStatus('La aplicación está actualizada ✓', 'ok');
+        else if (u.state === 'error') setStatus('No se pudo comprobar la actualización.', 'err');
+      });
+    }
 
     // Versión leída de la propia app: el pie ya no se actualiza a mano.
     if (window.exportAPI && window.exportAPI.version) {

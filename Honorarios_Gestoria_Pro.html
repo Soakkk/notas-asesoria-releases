@@ -285,6 +285,25 @@ body{background:#eef2f5;color:#18324b;color-scheme:light;}
 .svc-qty,.svc-price{color:#18324b;background:#fff;border-color:#cad6df;color-scheme:light;}.svc-qty:focus,.svc-price:focus{border-color:#4d84ac;background:#fff;}
 .svc-del{color:#8496a3}.svc-del:hover{color:#b93b3b;}
 .add-svc input{color:#18324b;background:#f8fafb;border-color:#cad6df;color-scheme:light;border-radius:8px;}.add-svc input::placeholder{color:#9aa9b5}.add-svc input:focus{border-color:#4d84ac;background:#fff;}.add-svc button{background:#e9f5ef;color:#216a49;border-color:#b9dbc9;border-radius:8px;}
+.quick-list{display:flex;flex-wrap:wrap;gap:6px;}
+.quick-btn{border:1px solid #c9d7e1;background:#f7fafc;color:#26475f;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:650;cursor:pointer;text-align:left;}
+.quick-btn:hover{background:#eaf2f7;border-color:#95b1c4;color:#0b3159;}.quick-btn small{display:block;color:#7890a1;font-weight:500;margin-top:2px;}
+.quick-empty{font-size:11px;color:#8193a1;font-style:italic;line-height:1.45;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}.sec-head .sec-title{margin:0;}
+.link-btn{border:0;background:transparent;color:#286b98;font-size:11px;font-weight:700;cursor:pointer;padding:3px;}.link-btn:hover{text-decoration:underline;}
+.selected-list{display:flex;flex-direction:column;gap:8px;}.selected-line{border:1px solid #d7e1e8;background:#f9fbfc;border-radius:10px;padding:9px;}
+.selected-line-top{display:flex;align-items:center;gap:6px;}.selected-line-name{flex:1;min-width:0;border:1px solid #c9d6df;background:#fff;color:#17364d;border-radius:7px;padding:7px 8px;font-size:12px;font-weight:650;}
+.selected-line-bottom{display:grid;grid-template-columns:1fr 54px 68px 56px;gap:6px;margin-top:6px;align-items:center;}.selected-line-bottom input{min-width:0;border:1px solid #d0dbe3;background:#fff;color:#29485e;border-radius:7px;padding:6px 7px;font-size:11px;}
+.selected-line-actions{display:flex;gap:2px;}.icon-btn{width:27px;height:27px;border:1px solid #cedae2;background:#fff;color:#587084;border-radius:7px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.icon-btn:hover{border-color:#8fa9bb;color:#0b3159;background:#f3f8fb;}.icon-btn.danger:hover{color:#a52d2d;border-color:#deb2b2;background:#fff5f5;}.field-hint{font-size:10px;color:#8093a2;margin-top:5px;line-height:1.4;}
+.modal-backdrop{position:fixed;inset:0;background:rgba(8,27,43,.5);z-index:500;display:none;align-items:center;justify-content:center;padding:24px;}.modal-backdrop.open{display:flex;}
+.modal-card-ui{width:min(900px,96vw);max-height:90vh;background:#f7f9fb;border-radius:16px;box-shadow:0 24px 70px rgba(6,28,46,.32);display:flex;flex-direction:column;overflow:hidden;color:#18324b;}
+.modal-head{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#fff;border-bottom:1px solid #dce5eb;}.modal-head h2{font-size:17px;color:#0b3159;}.modal-head p{font-size:11px;color:#718495;margin-top:2px;}.modal-head .icon-btn{margin-left:auto;}
+.modal-body{padding:16px;overflow:auto;}.editor-form{display:grid;grid-template-columns:1.1fr 1.1fr .8fr 110px auto;gap:8px;align-items:end;background:#eaf1f6;border:1px solid #cfdee8;border-radius:12px;padding:12px;margin-bottom:12px;}
+.editor-form label{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#587186;font-weight:750;}.editor-form input{width:100%;margin-top:4px;border:1px solid #bdccd7;background:#fff;color:#18324b;border-radius:7px;padding:8px;font-size:12px;}.editor-form-actions{display:flex;gap:5px;}
+.catalog-manager-list{display:flex;flex-direction:column;gap:5px;}.catalog-row{display:grid;grid-template-columns:20px minmax(190px,1fr) minmax(130px,.7fr) 78px auto;gap:8px;align-items:center;background:#fff;border:1px solid #dbe4ea;border-radius:9px;padding:8px;font-size:11px;}.catalog-row[draggable=true]{cursor:grab;}.catalog-row.hidden-row{opacity:.55;}
+.catalog-row-name strong{display:block;color:#17364d;font-size:12px;}.catalog-row-name small{color:#8092a0;}.catalog-row-cat{color:#526d80;}.catalog-row-price{text-align:right;font-weight:700;color:#17364d;}
+.review-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}.review-box{background:#f2f6f8;border:1px solid #d7e1e7;border-radius:9px;padding:10px;}.review-box small{display:block;color:#718595;font-size:9px;text-transform:uppercase;font-weight:750;letter-spacing:.07em;}.review-box strong{display:block;margin-top:3px;font-size:13px;color:#17364d;}.review-list{display:flex;flex-direction:column;gap:6px;}.review-item{padding:9px 11px;border-radius:8px;font-size:12px;line-height:1.4;background:#fff8e7;border:1px solid #ead59a;color:#704f00;}.review-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;background:#fff;border-top:1px solid #dce5eb;}
 .preview-area{background:#e7edf2;padding:28px;}.preview-area::-webkit-scrollbar-thumb{background:#bdcbd5;border-color:#e7edf2;}
 .zoom-bar{background:rgba(255,255,255,.96);border-color:#c9d5de;box-shadow:0 6px 20px rgba(12,42,67,.16);}.zoom-bar button{color:#18324b}.zoom-bar button:hover{background:#edf3f7;color:#0b3159}.zoom-bar .zoom-val{color:#607386}.zoom-bar .zoom-sep{background:#d6e0e7;}
 @media(max-width:1120px){.workflow-summary{display:none}.sidebar{width:380px}.tab-btn{padding:8px 8px}.xbtn{padding:8px 9px}}
@@ -297,7 +316,7 @@ body{background:#eef2f5;color:#18324b;color-scheme:light;}
   <div class="sep"></div>
   <button class="tab-btn active" onclick="switchTab('cliente',this)">1 · Cliente</button>
   <button class="tab-btn" onclick="switchTab('servicios',this)">2 · Servicios</button>
-  <button class="tab-btn" onclick="switchTab('documento',this)">3 · Documento</button>
+  <button class="tab-btn" onclick="switchTab('documento',this)">3 · Aviso</button>
   <button class="tab-btn" onclick="switchTab('diseno',this)">4 · Diseño</button>
   <button class="tab-btn" onclick="switchTab('asesoria',this)">5 · Gestoría</button>
   <div class="topbar-right">
@@ -325,7 +344,7 @@ body{background:#eef2f5;color:#18324b;color-scheme:light;}
   </div>
   <div class="sec">
     <p class="sec-title">Pago</p>
-    <div class="field"><label>IBAN cobro</label><input type="text" id="cl-iban" placeholder="ES00 0000 0000 0000" oninput="render()"></div>
+    <div class="field"><label>Cuenta domiciliada</label><input type="text" id="cl-iban" placeholder="ES00 0000 0000 0000" oninput="render()"></div>
     <p class="warn" id="warn-cliban"></p>
     <div class="field"><label>Cargo / fecha</label><input type="text" id="cl-venc" placeholder="Ej: Primera quincena de junio" value="Al recibir" oninput="render()"></div>
     <div style="display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 0 92px;">
@@ -341,7 +360,24 @@ body{background:#eef2f5;color:#18324b;color-scheme:light;}
 <div class="tab-panel" id="tab-servicios">
 
   <div class="sec">
-    <p class="sec-title">Catálogo de servicios</p>
+    <div class="sec-head"><p class="sec-title">Plantillas rápidas</p><button class="link-btn" onclick="saveCurrentTemplate()">+ Guardar selección</button></div>
+    <div class="quick-list" id="template-list"></div>
+  </div>
+
+  <div class="sec" id="smart-services-sec" style="display:none;">
+    <p class="sec-title">Accesos automáticos</p>
+    <div class="quick-list" id="smart-services"></div>
+    <p class="field-hint">Se ordenan solos según los servicios que más utiliza al generar avisos.</p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head"><p class="sec-title">Conceptos de este aviso</p><span id="selected-total" style="font-size:11px;color:#287a55;font-weight:700;"></span></div>
+    <div class="selected-list" id="selected-editor"></div>
+    <p class="field-hint">Los cambios de texto, aclaración, descuento y orden solo afectan a este aviso.</p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head"><p class="sec-title">Catálogo de servicios</p><button class="link-btn" onclick="openCatalogManager()">Administrar catálogo</button></div>
 
     <input type="text" id="svc-search" placeholder="🔍 Buscar servicio..." oninput="buildSvcList()"
       style="width:100%;font-size:13px;color:#fff;background:#22262e;border:1px solid #3a414d;border-radius:6px;padding:8px 10px;outline:none;margin-bottom:8px;color-scheme:dark;">
@@ -394,19 +430,17 @@ body{background:#eef2f5;color:#18324b;color-scheme:light;}
 <!-- TAB DOCUMENTO -->
 <div class="tab-panel" id="tab-documento">
   <div class="sec">
-    <p class="sec-title">Tipo de documento</p>
+    <p class="sec-title">Tipo de aviso</p>
     <div class="field"><label>Tipo</label>
       <select id="doc-tipo" onchange="render()">
-        <option value="nota">Nota de cargo</option>
-        <option value="presupuesto">Presupuesto</option>
-        <option value="factura">Factura</option>
-        <option value="proforma">Factura proforma</option>
+        <option value="nota">Aviso de cargo</option>
+        <option value="presupuesto">Presupuesto informativo</option>
       </select>
     </div>
-    <div class="field"><label>Número</label><input type="text" id="doc-num" placeholder="2026/0001" oninput="render()"></div>
-    <div class="field"><label>Próximo nº</label><input type="number" id="seq-next" min="1" step="1" value="1" title="Número por el que empieza tu numeración. Ponlo donde quieras (ej. 143) y la app irá sumando 1 en cada documento que emitas." onchange="onSeqNextChange()"></div>
-    <button onclick="usarNumeroCorrelativo()" style="font-size:11px;color:#5ad0ff;background:transparent;border:1px solid #2a5a7a;border-radius:5px;padding:5px 10px;cursor:pointer;margin:2px 0 4px 90px;">Poner nº correlativo</button>
-    <p style="font-size:10px;color:#8b919c;margin:0 0 8px 90px;line-height:1.5;">Correlativo automático: avanza solo al exportar. El año sale de la fecha del equipo.</p>
+    <div class="field"><label>Referencia</label><input type="text" id="doc-num" placeholder="2026/0001" oninput="render()"></div>
+    <div class="field"><label>Próxima ref.</label><input type="number" id="seq-next" min="1" step="1" value="1" title="Referencia interna por la que comienza la secuencia de avisos." onchange="onSeqNextChange()"></div>
+    <button onclick="usarNumeroCorrelativo()" style="font-size:11px;color:#5ad0ff;background:transparent;border:1px solid #2a5a7a;border-radius:5px;padding:5px 10px;cursor:pointer;margin:2px 0 4px 90px;">Poner referencia automática</button>
+    <p style="font-size:10px;color:#8b919c;margin:0 0 8px 90px;line-height:1.5;">Referencia automática: avanza al comenzar el siguiente aviso después de generar el anterior.</p>
     <div class="field"><label>Fecha</label><input type="text" id="doc-fecha" oninput="render()"></div>
   </div>
   <div class="sec">
@@ -536,6 +570,44 @@ body{background:#eef2f5;color:#18324b;color-scheme:light;}
 </div>
 </div>
 
+<div class="modal-backdrop" id="catalog-modal">
+  <div class="modal-card-ui">
+    <div class="modal-head">
+      <div><h2>Catálogo de honorarios</h2><p>Edite nombres, textos para el cliente, categorías y tarifas habituales.</p></div>
+      <button class="icon-btn" onclick="closeCatalogManager()" title="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="editor-form" id="catalog-editor-form" style="display:none;">
+        <label>Nombre interno<input id="ce-internal" type="text" placeholder="Nombre para localizarlo"></label>
+        <label>Texto para el cliente<input id="ce-public" type="text" placeholder="Concepto que verá el cliente"></label>
+        <label>Categoría<input id="ce-cat" type="text" list="catalog-categories" placeholder="Categoría"></label>
+        <label>Tarifa habitual €<input id="ce-price" type="number" min="0" step="0.01"></label>
+        <div class="editor-form-actions"><button class="xbtn xcopy" onclick="saveCatalogEditor()">Guardar</button><button class="xbtn xnew" onclick="cancelCatalogEditor()">Cancelar</button></div>
+      </div>
+      <datalist id="catalog-categories"></datalist>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <input id="catalog-manager-search" type="text" placeholder="Buscar en el catálogo…" oninput="renderCatalogManager()" style="flex:1;border:1px solid #c7d5df;background:#fff;color:#18324b;border-radius:8px;padding:9px 10px;">
+        <button class="xbtn xcopy" onclick="startCatalogEditor(null)">+ Nuevo servicio</button>
+      </div>
+      <div class="catalog-manager-list" id="catalog-manager-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="review-modal">
+  <div class="modal-card-ui" style="width:min(650px,96vw);">
+    <div class="modal-head">
+      <div><h2>Revisar antes de generar</h2><p>Comprobación rápida para evitar avisos incompletos.</p></div>
+      <button class="icon-btn" onclick="closeReview()" title="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="review-summary" id="review-summary"></div>
+      <div class="review-list" id="review-list"></div>
+    </div>
+    <div class="review-actions"><button class="xbtn xnew" onclick="closeReview()">Volver y corregir</button><button class="xbtn xcopy" id="review-continue" onclick="continueReviewedExport()">Generar de todas formas</button></div>
+  </div>
+</div>
+
 <script>
 // ── DEFAULT SERVICES CATALOGUE ──
 var CATALOGUE = [
@@ -583,9 +655,55 @@ var CATALOGUE = [
   {cat:'Procedimientos AEAT', name:'Informe pericial o valoración fiscal', price:180, checked:false},
 ];
 
-var services = CATALOGUE.map(function(s,i){
-  return {id:i, cat:s.cat, name:s.name, price:s.price, qty:1, checked:s.checked, custom:false};
-});
+function normalizeService(s,i){
+  var normalPrice = parseFloat(s.defaultPrice !== undefined ? s.defaultPrice : s.price) || 0;
+  var publicName = s.publicName || s.name || '';
+  return {
+    id: s.id !== undefined ? s.id : i,
+    cat: s.cat || 'Personalizado',
+    name: s.name || publicName,
+    internalName: s.internalName || s.name || publicName,
+    publicName: publicName,
+    defaultPrice: normalPrice,
+    price: parseFloat(s.price !== undefined ? s.price : normalPrice) || 0,
+    qty: Math.max(1,parseInt(s.qty,10)||1),
+    checked: !!s.checked,
+    custom: !!s.custom,
+    hidden: !!s.hidden,
+    usageCount: parseInt(s.usageCount,10)||0,
+    lastUsed: parseInt(s.lastUsed,10)||0,
+    docName: s.docName || '',
+    description: s.description || '',
+    lineDiscount: Math.max(0,Math.min(100,parseFloat(s.lineDiscount)||0)),
+    docOrder: s.docOrder,
+    transient: !!s.transient
+  };
+}
+function resetDocumentFields(s){
+  s.price=s.defaultPrice;s.qty=1;s.checked=false;s.docName='';s.description='';s.lineDiscount=0;s.docOrder=undefined;
+}
+function outputName(s){ return s.docName || s.publicName || s.name; }
+function searchName(s){ return ((s.internalName||'')+' '+(s.publicName||'')+' '+(s.cat||'')).toLowerCase(); }
+function selectedServices(){
+  return services.filter(function(s){return s.checked;}).sort(function(a,b){
+    var ao=a.docOrder===undefined?services.indexOf(a):a.docOrder;
+    var bo=b.docOrder===undefined?services.indexOf(b):b.docOrder;
+    return ao-bo;
+  });
+}
+
+var services = CATALOGUE.map(function(s,i){ return normalizeService(s,i); });
+var customTemplates = [];
+var usageRecordedForDocument = false;
+var documentWasGenerated = false;
+
+var BUILTIN_TEMPLATES = [
+  {id:'renta-ind',name:'Renta individual',ids:[0]},
+  {id:'renta-conj',name:'Renta conjunta',ids:[1]},
+  {id:'aut-trim',name:'Autónomo trimestral',ids:[10,11]},
+  {id:'cuota-men',name:'Cuota mensual',ids:[22]},
+  {id:'alta-aut',name:'Alta de autónomo',ids:[24]}
+];
 
 var togsState = {iva:true, validez:true, iban:true};
 
@@ -624,9 +742,7 @@ function setDiscount(pct){
 
 function resetCatalogue(){
   if(!confirm('Restaurar el catálogo de servicios al orden y precios por defecto?\n\nSe perderán tus precios editados y servicios personalizados.')) return;
-  services = CATALOGUE.map(function(s,i){
-    return {id:i, cat:s.cat, name:s.name, price:s.price, qty:1, checked:false, custom:false};
-  });
+  services = CATALOGUE.map(function(s,i){ return normalizeService(s,i); });
   saveSettings();
   buildSvcList();
   render();
@@ -634,6 +750,7 @@ function resetCatalogue(){
 
 function passesFilter(s){
   var f = FILTERS.find(function(x){return x.id===activeFilter;});
+  if(!f && activeFilter.indexOf('cat-')===0) return s.cat===activeFilter.slice(4);
   if(!f || f.id==='todos') return true;
   if(f.type==='sel') return s.checked;
   if(f.type==='cat') return s.cat === f.match;
@@ -645,7 +762,13 @@ function passesFilter(s){
 }
 
 function buildFilterChips(){
-  var html = FILTERS.map(function(f){
+  var filters = FILTERS.slice();
+  services.forEach(function(s){
+    if(!filters.some(function(f){return f.type==='cat'&&f.match===s.cat;})){
+      filters.push({id:'cat-'+s.cat,label:s.cat,type:'cat',match:s.cat});
+    }
+  });
+  var html = filters.map(function(f){
     var cls = 'svc-filter-chip';
     if(f.id===activeFilter){
       cls += f.id==='sel' ? ' active-sel' : ' active';
@@ -662,8 +785,10 @@ function buildSvcList(){
   search = search.trim().toLowerCase();
 
   var filtered = services.filter(function(s){
+    if(s.transient) return false;
+    if(s.hidden && !s.checked) return false;
     if(!passesFilter(s)) return false;
-    if(search && s.name.toLowerCase().indexOf(search)===-1) return false;
+    if(search && searchName(s).indexOf(search)===-1) return false;
     return true;
   });
 
@@ -699,15 +824,18 @@ function buildSvcList(){
         html +=
           '<div class="svc-item" id="svcrow-'+s.id+'">'+
             '<input type="checkbox" id="svc-chk-'+s.id+'"'+(s.checked?' checked':'')+' onchange="svcToggle('+s.id+')">'+
-            '<span class="svc-name" onclick="toggleSvcFromName('+s.id+')">'+s.name+'</span>'+
+            '<span class="svc-name" onclick="toggleSvcFromName('+s.id+')">'+(s.internalName||s.name)+(s.publicName!==s.internalName?'<small style="display:block;color:#7a8d9b;margin-top:2px;">'+s.publicName+'</small>':'')+'</span>'+
             '<input type="number" class="svc-qty" id="svc-qty-'+s.id+'" value="'+qty+'" min="1" step="1" oninput="svcQty('+s.id+',this.value)">'+
             '<input type="number" class="svc-price" id="svc-price-'+s.id+'" value="'+s.price+'" step="0.01" oninput="svcPrice('+s.id+',this.value)">'+
-            (s.custom ? '<button class="svc-del" onclick="svcDel('+s.id+')">×</button>' : '')+
+            '<button class="svc-del" onclick="svcSaveDefault('+s.id+')" title="Guardar este precio como tarifa habitual">☆</button>'+
           '</div>';
       });
     });
   }
   document.getElementById('svc-list').innerHTML = html;
+  buildSelectedEditor();
+  renderTemplates();
+  renderSmartServices();
 }
 
 function toggleSvcFromName(id){
@@ -718,7 +846,7 @@ function toggleSvcFromName(id){
 function svcToggle(id){
   var s = services.find(function(x){return x.id===id;});
   s.checked = document.getElementById('svc-chk-'+id).checked;
-  saveSettings();
+  if(s.checked && s.docOrder===undefined) s.docOrder=selectedServices().length;
   // Si estamos en filtro "seleccionados" o queremos actualizar el contador,
   // reconstruimos la lista
   if(activeFilter === 'sel'){
@@ -729,7 +857,7 @@ function svcToggle(id){
     var filtered = services.filter(passesFilter).filter(function(s){
       var search = (document.getElementById('svc-search')||{}).value || '';
       search = search.trim().toLowerCase();
-      return !search || s.name.toLowerCase().indexOf(search)!==-1;
+      return !search || searchName(s).indexOf(search)!==-1;
     });
     var counter = document.getElementById('svc-counter');
     if(counter){
@@ -737,22 +865,30 @@ function svcToggle(id){
         ' servicios · <strong style="color:#4adf7a;">'+totalSel+'</strong> seleccionados';
     }
   }
+  buildSelectedEditor();
   render();
 }
 function svcQty(id, val){
   var s = services.find(function(x){return x.id===id;});
   s.qty = Math.max(1, parseInt(val)||1);
-  saveSettings();
+  updateSelectedTotal();
   render();
 }
 function svcPrice(id, val){
   var s = services.find(function(x){return x.id===id;});
   s.price = parseFloat(val)||0;
-  saveSettings();
+  updateSelectedTotal();
   render();
 }
+function svcSaveDefault(id){
+  var s=services.find(function(x){return x.id===id;}); if(!s) return;
+  s.defaultPrice=s.price; saveSettings(); buildSvcList();
+  var m=document.getElementById('xmsg');m.textContent='Tarifa habitual guardada';setTimeout(function(){m.textContent='';},1800);
+}
 function svcDel(id){
-  services = services.filter(function(x){return x.id!==id;});
+  var s=services.find(function(x){return x.id===id;});
+  if(s && !s.custom && !s.transient){ s.hidden=true; s.checked=false; }
+  else services = services.filter(function(x){return x.id!==id;});
   saveSettings();
   buildSvcList();
   render();
@@ -762,12 +898,150 @@ function addCustomSvc(){
   var price = parseFloat(document.getElementById('new-svc-price').value)||0;
   if(!name) return;
   var newId = Date.now();
-  services.push({id:newId, cat:'Personalizado', name:name, price:price, qty:1, checked:true, custom:true});
+  var s=normalizeService({id:newId,cat:'Personalizado',name:name,internalName:name,publicName:name,price:price,defaultPrice:price,checked:true,custom:true},services.length);
+  s.docOrder=selectedServices().length;
+  services.push(s);
   document.getElementById('new-svc-name').value='';
   document.getElementById('new-svc-price').value='';
   saveSettings();
   buildSvcList();
   render();
+}
+
+function escUi(v){ return String(v===undefined?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+// ── CONCEPTOS DEL AVISO: edición puntual, orden y duplicados ──
+function buildSelectedEditor(){
+  var box=document.getElementById('selected-editor'); if(!box) return;
+  var selected=selectedServices();
+  var total=selected.reduce(function(acc,s){return acc+(s.price*(s.qty||1)*(1-(s.lineDiscount||0)/100));},0);
+  var totalEl=document.getElementById('selected-total'); if(totalEl) totalEl.textContent=selected.length?selected.length+' · '+fmtE(total):'';
+  if(!selected.length){ box.innerHTML='<p class="quick-empty">Seleccione servicios del catálogo o aplique una plantilla.</p>'; return; }
+  box.innerHTML=selected.map(function(s,index){
+    return '<div class="selected-line">'+
+      '<div class="selected-line-top">'+
+        '<div class="selected-line-actions"><button class="icon-btn" onclick="moveSelected('+s.id+',-1)" title="Subir"'+(index===0?' disabled':'')+'>↑</button><button class="icon-btn" onclick="moveSelected('+s.id+',1)" title="Bajar"'+(index===selected.length-1?' disabled':'')+'>↓</button></div>'+
+        '<input class="selected-line-name" value="'+escUi(outputName(s))+'" oninput="updateLineField('+s.id+',\'docName\',this.value)" title="Texto que verá el cliente">'+
+        '<button class="icon-btn" onclick="duplicateLine('+s.id+')" title="Duplicar línea">⧉</button><button class="icon-btn danger" onclick="removeLine('+s.id+')" title="Quitar del aviso">×</button>'+
+      '</div>'+
+      '<div class="selected-line-bottom">'+
+        '<input value="'+escUi(s.description||'')+'" placeholder="Aclaración opcional" oninput="updateLineField('+s.id+',\'description\',this.value)">'+
+        '<input type="number" min="1" value="'+(s.qty||1)+'" title="Cantidad" oninput="svcQty('+s.id+',this.value)">'+
+        '<input type="number" min="0" step="0.01" value="'+s.price+'" title="Precio puntual" oninput="svcPrice('+s.id+',this.value)">'+
+        '<input type="number" min="0" max="100" value="'+(s.lineDiscount||0)+'" title="Descuento de esta línea %" oninput="updateLineField('+s.id+',\'lineDiscount\',this.value)">'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+function updateSelectedTotal(){
+  var selected=selectedServices(),total=selected.reduce(function(acc,s){return acc+(s.price*(s.qty||1)*(1-(s.lineDiscount||0)/100));},0);
+  var totalEl=document.getElementById('selected-total');if(totalEl)totalEl.textContent=selected.length?selected.length+' · '+fmtE(total):'';
+}
+function updateLineField(id,key,val){
+  var s=services.find(function(x){return x.id===id;}); if(!s) return;
+  if(key==='lineDiscount') val=Math.max(0,Math.min(100,parseFloat(val)||0));
+  s[key]=val;updateSelectedTotal();render();
+}
+function removeLine(id){
+  var s=services.find(function(x){return x.id===id;}); if(!s) return;
+  if(s.transient) services=services.filter(function(x){return x.id!==id;}); else {s.checked=false;s.docOrder=undefined;}
+  buildSvcList();render();
+}
+function duplicateLine(id){
+  var src=services.find(function(x){return x.id===id;}); if(!src) return;
+  var clone=normalizeService(Object.assign({},src,{id:Date.now(),custom:true,transient:true,checked:true}),services.length);
+  clone.docOrder=(src.docOrder===undefined?selectedServices().length:src.docOrder)+0.5;
+  services.push(clone); normalizeDocumentOrder(); buildSvcList();render();
+}
+function normalizeDocumentOrder(){ selectedServices().forEach(function(s,i){s.docOrder=i;}); }
+function moveSelected(id,dir){
+  var selected=selectedServices(),idx=selected.findIndex(function(s){return s.id===id;});
+  var other=idx+dir;if(idx<0||other<0||other>=selected.length)return;
+  var a=selected[idx],b=selected[other],ao=a.docOrder===undefined?idx:a.docOrder,bo=b.docOrder===undefined?other:b.docOrder;
+  a.docOrder=bo;b.docOrder=ao;normalizeDocumentOrder();buildSelectedEditor();render();
+}
+
+// ── PLANTILLAS Y ACCESOS APRENDIDOS ──
+function renderTemplates(){
+  var box=document.getElementById('template-list');if(!box)return;
+  var html=BUILTIN_TEMPLATES.map(function(t){return '<button class="quick-btn" onclick="applyTemplate(\''+t.id+'\')">'+t.name+'<small>'+t.ids.length+' concepto'+(t.ids.length===1?'':'s')+'</small></button>';}).join('');
+  html+=customTemplates.map(function(t,i){return '<button class="quick-btn" onclick="applyTemplate(\'custom-'+i+'\')">'+escUi(t.name)+'<small>'+t.lines.length+' conceptos · <span onclick="event.stopPropagation();deleteTemplate('+i+')">eliminar</span></small></button>';}).join('');
+  box.innerHTML=html;
+}
+function clearCurrentSelection(){
+  services=services.filter(function(s){return !s.transient;});
+  services.forEach(function(s){resetDocumentFields(s);});
+}
+function applyTemplate(key){
+  clearCurrentSelection();var template;
+  if(String(key).indexOf('custom-')===0){template=customTemplates[parseInt(String(key).split('-')[1],10)];}
+  else template=BUILTIN_TEMPLATES.find(function(t){return t.id===key;});
+  if(!template)return;
+  if(template.lines){
+    template.lines.forEach(function(line,i){
+      var s=services.find(function(x){return x.id===line.id;});if(!s)return;
+      s.checked=true;s.qty=line.qty||1;s.price=line.price===undefined?s.defaultPrice:line.price;s.docName=line.docName||'';s.description=line.description||'';s.lineDiscount=line.lineDiscount||0;s.docOrder=i;
+    });
+    if(template.discount!==undefined)document.getElementById('desc-pct').value=template.discount;
+    if(template.iva!==undefined)document.getElementById('iva-tipo').value=template.iva;
+  }else{
+    template.ids.forEach(function(id,i){var s=services.find(function(x){return x.id===id;});if(s){s.checked=true;s.price=s.defaultPrice;s.docOrder=i;}});
+  }
+  buildSvcList();render();
+}
+function saveCurrentTemplate(){
+  var selected=selectedServices();if(!selected.length){alert('Seleccione al menos un servicio antes de guardar la plantilla.');return;}
+  var name=prompt('Nombre de la plantilla:');if(!name||!name.trim())return;
+  customTemplates.push({name:name.trim(),discount:parseFloat(gv('desc-pct'))||0,iva:parseInt(gv('iva-tipo'))||0,lines:selected.filter(function(s){return !s.transient;}).map(function(s){return {id:s.id,qty:s.qty,price:s.price,docName:s.docName,description:s.description,lineDiscount:s.lineDiscount};})});
+  saveSettings();renderTemplates();
+}
+function deleteTemplate(i){if(!confirm('¿Eliminar esta plantilla?'))return;customTemplates.splice(i,1);saveSettings();renderTemplates();}
+function renderSmartServices(){
+  var sec=document.getElementById('smart-services-sec'),box=document.getElementById('smart-services');if(!sec||!box)return;
+  var smart=services.filter(function(s){return !s.transient&&!s.hidden&&s.usageCount>0;}).sort(function(a,b){return b.usageCount-a.usageCount||b.lastUsed-a.lastUsed;}).slice(0,6);
+  sec.style.display=smart.length?'':'none';
+  box.innerHTML=smart.map(function(s){return '<button class="quick-btn" onclick="quickSelectService('+s.id+')">'+escUi(s.internalName)+'<small>'+s.usageCount+' uso'+(s.usageCount===1?'':'s')+'</small></button>';}).join('');
+}
+function quickSelectService(id){var s=services.find(function(x){return x.id===id;});if(!s)return;s.checked=true;s.docOrder=selectedServices().length;s.price=s.defaultPrice;buildSvcList();render();}
+function recordUsage(){
+  if(usageRecordedForDocument)return;
+  selectedServices().filter(function(s){return !s.transient;}).forEach(function(s){s.usageCount=(s.usageCount||0)+1;s.lastUsed=Date.now();});
+  usageRecordedForDocument=true;saveSettings();renderSmartServices();
+}
+
+// ── ADMINISTRADOR DEL CATÁLOGO ──
+var catalogEditingId=null,catalogDraggedId=null;
+function openCatalogManager(){document.getElementById('catalog-modal').classList.add('open');cancelCatalogEditor();renderCatalogManager();}
+function closeCatalogManager(){document.getElementById('catalog-modal').classList.remove('open');buildSvcList();render();}
+function cancelCatalogEditor(){catalogEditingId=null;document.getElementById('catalog-editor-form').style.display='none';}
+function startCatalogEditor(id){
+  catalogEditingId=id;var s=id===null?null:services.find(function(x){return x.id===id;});
+  document.getElementById('ce-internal').value=s?(s.internalName||s.name):'';document.getElementById('ce-public').value=s?(s.publicName||s.name):'';document.getElementById('ce-cat').value=s?s.cat:'Personalizado';document.getElementById('ce-price').value=s?s.defaultPrice:'';
+  document.getElementById('catalog-editor-form').style.display='grid';document.getElementById('ce-internal').focus();
+}
+function saveCatalogEditor(){
+  var internal=gv('ce-internal'),pub=gv('ce-public'),cat=gv('ce-cat')||'Personalizado',price=parseFloat(gv('ce-price'))||0;if(!internal||!pub){alert('Indique el nombre interno y el texto para el cliente.');return;}
+  if(catalogEditingId===null){var ns=normalizeService({id:Date.now(),cat:cat,name:pub,internalName:internal,publicName:pub,price:price,defaultPrice:price,custom:true},services.length);services.push(ns);}
+  else{var s=services.find(function(x){return x.id===catalogEditingId;});if(!s)return;var followedDefault=s.price===s.defaultPrice;s.internalName=internal;s.publicName=pub;s.name=pub;s.cat=cat;s.defaultPrice=price;if(followedDefault)s.price=price;s.hidden=false;}
+  saveSettings();cancelCatalogEditor();renderCatalogManager();
+}
+function renderCatalogManager(){
+  var box=document.getElementById('catalog-manager-list');if(!box)return;var q=(document.getElementById('catalog-manager-search').value||'').trim().toLowerCase();
+  var cats=[];services.forEach(function(s){if(!s.transient&&cats.indexOf(s.cat)<0)cats.push(s.cat);});document.getElementById('catalog-categories').innerHTML=cats.map(function(c){return '<option value="'+escUi(c)+'">';}).join('');
+  var list=services.filter(function(s){return !s.transient&&(!q||searchName(s).indexOf(q)>=0);});
+  box.innerHTML=list.map(function(s){return '<div class="catalog-row'+(s.hidden?' hidden-row':'')+'" draggable="true" ondragstart="catalogDragStart('+s.id+')" ondragover="event.preventDefault()" ondrop="catalogDrop('+s.id+')">'+
+    '<span title="Arrastrar">⋮⋮</span><div class="catalog-row-name"><strong>'+escUi(s.internalName)+'</strong><small>'+escUi(s.publicName)+'</small></div><span class="catalog-row-cat">'+escUi(s.cat)+'</span><span class="catalog-row-price">'+fmtE(s.defaultPrice)+'</span><span style="display:flex;gap:3px;justify-content:flex-end;">'+
+    '<button class="icon-btn" onclick="startCatalogEditor('+s.id+')" title="Editar">✎</button><button class="icon-btn" onclick="duplicateCatalogService('+s.id+')" title="Duplicar">⧉</button><button class="icon-btn" onclick="toggleCatalogVisibility('+s.id+')" title="'+(s.hidden?'Mostrar':'Ocultar')+'">'+(s.hidden?'◉':'○')+'</button>'+
+    (s.custom?'<button class="icon-btn danger" onclick="deleteCatalogService('+s.id+')" title="Eliminar">×</button>':'<button class="icon-btn" onclick="restoreCatalogService('+s.id+')" title="Restaurar original">↺</button>')+'</span></div>';}).join('');
+}
+function duplicateCatalogService(id){var s=services.find(function(x){return x.id===id;});if(!s)return;var c=normalizeService(Object.assign({},s,{id:Date.now(),internalName:s.internalName+' (copia)',custom:true,checked:false}),services.length);services.push(c);saveSettings();renderCatalogManager();}
+function toggleCatalogVisibility(id){var s=services.find(function(x){return x.id===id;});if(!s)return;s.hidden=!s.hidden;if(s.hidden)s.checked=false;saveSettings();renderCatalogManager();}
+function deleteCatalogService(id){if(!confirm('¿Eliminar este servicio personalizado?'))return;services=services.filter(function(s){return s.id!==id;});saveSettings();renderCatalogManager();}
+function restoreCatalogService(id){var base=CATALOGUE[id],s=services.find(function(x){return x.id===id;});if(!base||!s)return;var usage=s.usageCount,last=s.lastUsed;Object.assign(s,normalizeService(Object.assign({id:id},base),id));s.usageCount=usage;s.lastUsed=last;saveSettings();renderCatalogManager();}
+function catalogDragStart(id){catalogDraggedId=id;}
+function catalogDrop(targetId){
+  if(catalogDraggedId===null||catalogDraggedId===targetId)return;var from=services.findIndex(function(s){return s.id===catalogDraggedId;}),to=services.findIndex(function(s){return s.id===targetId;});if(from<0||to<0)return;
+  var moved=services.splice(from,1)[0];services.splice(to,0,moved);catalogDraggedId=null;saveSettings();renderCatalogManager();
 }
 
 // ── UTILS ──
@@ -841,10 +1115,11 @@ function render(){
   var docValidez = gv('doc-validez');
 
   // Selected services
-  var selected = services.filter(function(s){return s.checked;});
+  var selected = selectedServices();
   var subtotal = Math.round(selected.reduce(function(acc,s){
     var q = s.qty || 1;
-    return acc + (s.price * q);
+    var lineDiscount = Math.max(0,Math.min(100,parseFloat(s.lineDiscount)||0));
+    return acc + (s.price * q * (1-lineDiscount/100));
   },0)*100)/100;
   var descAmt = Math.round(subtotal * descPct) / 100;
   var base = Math.round((subtotal - descAmt)*100)/100;
@@ -870,10 +1145,14 @@ function render(){
   } else {
     selected.forEach(function(s){
       var q = s.qty || 1;
-      var lineTotal = Math.round(s.price * q * 100) / 100;
+      var lineDiscount = Math.max(0,Math.min(100,parseFloat(s.lineDiscount)||0));
+      var lineTotal = Math.round(s.price * q * (1-lineDiscount/100) * 100) / 100;
+      var conceptName = outputName(s);
       var nameCell = q > 1
-        ? s.name + ' <span style="color:#9a9488;font-size:11px;">· '+q+' × '+fmtE(s.price)+'</span>'
-        : s.name;
+        ? conceptName + ' <span style="color:#9a9488;font-size:11px;">· '+q+' × '+fmtE(s.price)+'</span>'
+        : conceptName;
+      if(lineDiscount>0) nameCell += ' <span style="color:#9a9488;font-size:11px;">· dto. '+lineDiscount+'%</span>';
+      if(s.description) nameCell += '<br><span style="color:#9a9488;font-size:11px;">'+s.description+'</span>';
       rowsHtml += '<tr><td style="color:'+cConcepto+';font-size:'+szBody+';">'+nameCell+'</td><td style="color:'+cConcepto+';font-size:'+szBody+';">'+fmtE(lineTotal)+'</td></tr>';
     });
   }
@@ -894,9 +1173,9 @@ function render(){
   var payHtml = '';
   var validezHtml = '';
 
-  if(tipo === 'nota'){
-    // NOTA DE CARGO: una sola caja con IBAN + mensaje de cargo integrado
-    // Texto natural según el vencimiento indicado
+  {
+    // Los honorarios se cobran siempre mediante domiciliación bancaria.
+    // Se conserva exactamente la misma caja del aviso de nota de cargo.
     var vencLower = venc.toLowerCase();
     var cargoMsg;
     if(vencLower === 'al recibir' || vencLower === 'domiciliado'){
@@ -917,29 +1196,6 @@ function render(){
         '<div class="validity-box" style="background:#f0f4ff;border-color:#c5d0f5;">'+
           '<div class="vdot" style="background:#4060c0;"></div>'+
           '<p class="vtxt" style="color:#2a45a0;">El importe se cargará en la cuenta indicada.</p>'+
-        '</div>';
-    }
-  } else {
-    // PRESUPUESTO / FACTURA / PROFORMA: caja de pago + mensaje separados
-    if(togsState.iban && iban){
-      payHtml =
-        '<div class="payment-box">'+
-          '<p class="pb-label">Datos de pago</p>'+
-          '<p class="pb-iban">'+iban+'</p>'+
-          '<p class="pb-note">Vencimiento: '+venc+'</p>'+
-        '</div>';
-    }
-    if(togsState.validez && tipo==='presupuesto'){
-      validezHtml =
-        '<div class="validity-box">'+
-          '<div class="vdot"></div>'+
-          '<p class="vtxt">Presupuesto válido durante '+docValidez+'. Pendiente de aceptación.</p>'+
-        '</div>';
-    } else if(tipo==='factura'){
-      validezHtml =
-        '<div class="validity-box">'+
-          '<div class="vdot"></div>'+
-          '<p class="vtxt">Pendiente de pago. Gracias por su confianza.</p>'+
         '</div>';
     }
   }
@@ -1016,7 +1272,11 @@ function nuevoDocumento(){
   document.getElementById('cl-venc').value='Al recibir';
   document.getElementById('desc-pct').value='0';
   document.getElementById('doc-nota').value='';
-  services.forEach(function(s){ s.checked=false; s.qty=1; });
+  if(documentWasGenerated) avanzarNumero();
+  services=services.filter(function(s){return !s.transient;});
+  services.forEach(function(s){ resetDocumentFields(s); });
+  usageRecordedForDocument=false;
+  documentWasGenerated=false;
   buildSvcList();
   render();
   document.getElementById('cl-nombre').focus();
@@ -1061,7 +1321,7 @@ function hoy(){
 // Contador secuencial guardado en este equipo (clave 'hon_seq').
 // El año se toma SIEMPRE de la fecha del sistema (Windows): formato AÑO/NNNN.
 // El usuario fija "Próximo nº" para no empezar desde el 1 (que delataría que acaba de empezar).
-// El número solo avanza al EXPORTAR un documento, así que abrir la app no gasta números.
+// La referencia avanza al comenzar el siguiente aviso si el anterior llegó a generarse.
 var seq = loadSeq();
 var seqConsumePending = false;
 
@@ -1134,10 +1394,13 @@ function saveSettings(){
     if(el) data[id] = el.value;
   });
   data.__togs = togsState;
-  // Guardar catálogo de servicios (precios editados y servicios personalizados)
-  data.__services = services.map(function(s){
-    return {id:s.id, cat:s.cat, name:s.name, price:s.price, qty:(s.qty||1), checked:s.checked, custom:!!s.custom};
+  // El catálogo guarda solo tarifas habituales y uso. El aviso en curso no se mezcla con él.
+  data.__services = services.filter(function(s){return !s.transient;}).map(function(s){
+    return {id:s.id,cat:s.cat,name:s.publicName,internalName:s.internalName,publicName:s.publicName,
+      price:s.defaultPrice,defaultPrice:s.defaultPrice,custom:!!s.custom,hidden:!!s.hidden,
+      usageCount:s.usageCount||0,lastUsed:s.lastUsed||0};
   });
+  data.__templates = customTemplates;
   try { localStorage.setItem('hon_settings', JSON.stringify(data)); } catch(e){}
 }
 
@@ -1159,10 +1422,9 @@ function loadSettings(){
     }
     // Restaurar catálogo de servicios
     if(Array.isArray(data.__services) && data.__services.length){
-      services = data.__services.map(function(s){
-        return {id:s.id, cat:s.cat, name:s.name, price:s.price, qty:(s.qty||1), checked:s.checked, custom:!!s.custom};
-      });
+      services = data.__services.map(function(s,i){var n=normalizeService(s,i);resetDocumentFields(n);return n;});
     }
+    if(Array.isArray(data.__templates)) customTemplates=data.__templates;
     // custom color row visible?
     if(document.getElementById('doc-color').value === 'custom'){
       document.getElementById('doc-color-custom-row').style.display = '';
@@ -1184,11 +1446,41 @@ function inApp(){ return window.parent && window.parent !== window; }
 function avisoFilename(){
   return docLabel(gv('doc-tipo')).replace(/\s+/g,'_')+'_'+(gv('cl-nombre')||'cliente').replace(/\s+/g,'_');
 }
+var pendingExportMode=null;
+function preflightIssues(){
+  var issues=[],selected=selectedServices();
+  if(!gv('cl-nombre')) issues.push('Falta el nombre del cliente.');
+  if(!gv('cl-dni')) issues.push('Falta el DNI o CIF del cliente.');
+  else if(!validaNif(gv('cl-dni'))) issues.push('El DNI o CIF del cliente no parece válido.');
+  if(!selected.length) issues.push('No hay ningún concepto seleccionado.');
+  selected.forEach(function(s){if((parseFloat(s.price)||0)<=0)issues.push('El concepto «'+outputName(s)+'» tiene precio cero.');});
+  if(!gv('cl-iban')) issues.push('Falta la cuenta bancaria domiciliada.');
+  else if(!validaIban(gv('cl-iban'))) issues.push('La cuenta bancaria domiciliada no parece válida.');
+  return issues;
+}
+function showReview(mode,issues){
+  pendingExportMode=mode;var selected=selectedServices();
+  var total=selected.reduce(function(acc,s){return acc+s.price*(s.qty||1)*(1-(s.lineDiscount||0)/100);},0);
+  document.getElementById('review-summary').innerHTML=
+    '<div class="review-box"><small>Cliente</small><strong>'+escUi(gv('cl-nombre')||'Sin indicar')+'</strong></div>'+
+    '<div class="review-box"><small>Conceptos</small><strong>'+selected.length+'</strong></div>'+
+    '<div class="review-box"><small>Total previo</small><strong>'+fmtE(total)+'</strong></div>';
+  document.getElementById('review-list').innerHTML=issues.map(function(x){return '<div class="review-item">⚠ '+escUi(x)+'</div>';}).join('');
+  document.getElementById('review-modal').classList.add('open');
+}
+function closeReview(){pendingExportMode=null;document.getElementById('review-modal').classList.remove('open');}
+function continueReviewedExport(){var mode=pendingExportMode;document.getElementById('review-modal').classList.remove('open');pendingExportMode=null;performExport(mode);}
 function requestExport(mode){
+  var issues=preflightIssues();
+  if(issues.length){showReview(mode,issues);return;}
+  performExport(mode);
+}
+function performExport(mode){
   guardarCliente();
+  recordUsage();
+  documentWasGenerated=true;
   if(inApp()){
     window.parent.postMessage({source:'aviso-tool', type:'export', mode:mode, filename:avisoFilename()}, '*');
-    scheduleAvanzarNumero();
   } else {
     var m=document.getElementById('xmsg');
     m.textContent='Disponible en la app de escritorio';

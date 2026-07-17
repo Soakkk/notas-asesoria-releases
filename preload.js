@@ -7,5 +7,7 @@ contextBridge.exposeInMainWorld('exportAPI', {
   run: (payload) => ipcRenderer.invoke('aviso-export', payload),
   saveJSON: (defaultName, content) => ipcRenderer.invoke('aviso-save-json', { defaultName, content }),
   openJSON: () => ipcRenderer.invoke('aviso-open-json'),
-  version: () => ipcRenderer.invoke('app-version')
+  version: () => ipcRenderer.invoke('app-version'),
+  checkUpdates: () => ipcRenderer.invoke('check-for-updates'),
+  onUpdateStatus: (callback) => ipcRenderer.on('update-status', (_event, data) => callback(data))
 });

@@ -5,6 +5,13 @@ const os = require('os');
 const { autoUpdater } = require('electron-updater');
 
 let mainWin = null;
+let updaterReady = false;
+
+function sendUpdateStatus(state, detail) {
+  if (mainWin && !mainWin.isDestroyed()) {
+    mainWin.webContents.send('update-status', Object.assign({ state: state }, detail || {}));
+  }
+}
 
 // ── Auto-actualización (solo en la app instalada) ──
 // Comprueba GitHub Releases al arrancar; si hay versión nueva la descarga sola
@@ -13,9 +20,15 @@ function setupAutoUpdate() {
   if (!app.isPackaged) return;
   try {
     autoUpdater.autoDownload = true;
+    updaterReady = true;
+    autoUpdater.on('checking-for-update', () => sendUpdateStatus('checking'));
+    autoUpdater.on('update-available', (info) => sendUpdateStatus('available', { version: info.version }));
+    autoUpdater.on('update-not-available', () => sendUpdateStatus('current'));
+    autoUpdater.on('download-progress', (p) => sendUpdateStatus('progress', { percent: Math.round(p.percent || 0) }));
     // Si elige "Más tarde", la actualización se instala al cerrar la app (sin bloqueos de archivos).
     autoUpdater.autoInstallOnAppQuit = true;
     autoUpdater.on('update-downloaded', (info) => {
+      sendUpdateStatus('downloaded', { version: info.version });
       const r = dialog.showMessageBoxSync(mainWin, {
         type: 'info',
         buttons: ['Reiniciar e instalar', 'Más tarde'],
@@ -33,7 +46,7 @@ function setupAutoUpdate() {
         setImmediate(function () { autoUpdater.quitAndInstall(true, true); });
       }
     });
-    autoUpdater.on('error', (e) => { console.log('[updater] ' + e); });
+    autoUpdater.on('error', (e) => { console.log('[updater] ' + e); sendUpdateStatus('error'); });
     autoUpdater.checkForUpdates();
     // Reintenta cada 3 horas, por si deja la app abierta mucho tiempo.
     setInterval(function () {
@@ -41,6 +54,19 @@ function setupAutoUpdate() {
     }, 3 * 60 * 60 * 1000);
   } catch (e) { console.log('[updater init] ' + e); }
 }
+
+ipcMain.handle('check-for-updates', async () => {
+  if (!app.isPackaged) return { ok: false, error: 'Disponible solo en la aplicación instalada' };
+  try {
+    sendUpdateStatus('checking');
+    if (!updaterReady) setupAutoUpdate();
+    else await autoUpdater.checkForUpdates();
+    return { ok: true };
+  } catch (e) {
+    sendUpdateStatus('error');
+    return { ok: false, error: String(e && e.message ? e.message : e) };
+  }
+});
 
 function createWindow() {
   mainWin = new BrowserWindow({

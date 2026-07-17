@@ -87,6 +87,46 @@ function testHonorarios() {
     'b3e635d1dc6b2bee25b71696e9f6e5866bd6daa695a0a9926cb74fd017151c4c',
     'El aviso de honorarios completo ha cambiado',
   );
+
+  // Catálogo editable: nombre interno, texto público, categoría y tarifa habitual.
+  window.startCatalogEditor(0);
+  setValue(document, 'ce-internal', 'Renta individual rápida');
+  setValue(document, 'ce-public', 'Preparación y presentación de la Renta');
+  setValue(document, 'ce-cat', 'Campaña de Renta');
+  setValue(document, 'ce-price', '80');
+  window.saveCatalogEditor();
+  assert.equal(window.services[0].internalName, 'Renta individual rápida');
+  assert.equal(window.services[0].publicName, 'Preparación y presentación de la Renta');
+  assert.equal(window.services[0].defaultPrice, 80);
+
+  // Un precio puntual no modifica la tarifa habitual guardada.
+  window.services[0].price = 95;
+  window.saveSettings();
+  const saved = JSON.parse(window.localStorage.getItem('hon_settings'));
+  assert.equal(saved.__services.find((s) => s.id === 0).price, 80);
+  assert.equal(saved.__services.some((s) => Object.hasOwn(s, 'checked')), false);
+
+  // Plantillas, edición puntual, duplicación y aprendizaje automático.
+  window.applyTemplate('renta-ind');
+  assert.deepEqual(Array.from(window.selectedServices(), (s) => s.id), [0]);
+  window.updateLineField(0, 'docName', 'Concepto puntual para el cliente');
+  window.updateLineField(0, 'description', 'Incluye revisión y presentación');
+  window.updateLineField(0, 'lineDiscount', 10);
+  window.duplicateLine(0);
+  assert.equal(window.selectedServices().length, 2);
+  window.recordUsage();
+  assert.equal(window.services.find((s) => s.id === 0).usageCount, 1);
+
+  // La forma de cobro sigue siendo domiciliación incluso si cambia el tipo de aviso.
+  setValue(document, 'doc-tipo', 'factura');
+  window.render();
+  assert.match(document.getElementById('preview-card').textContent, /Cargo en cuenta/);
+  assert.doesNotMatch(document.getElementById('preview-card').textContent, /Datos de pago/);
+
+  // Al recargar ajustes, nunca reaparecen conceptos del aviso anterior.
+  window.saveSettings();
+  window.loadSettings();
+  assert.equal(window.services.some((s) => s.checked), false);
   window.close();
 }
 
