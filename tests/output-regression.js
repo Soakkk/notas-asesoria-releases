@@ -66,7 +66,7 @@ function testHonorarios() {
 
   assert.equal(
     hashCard(window),
-    'cef10224b92ae4991ee1673717218d823e0c62852fcdbfc6757ae0b490fdc310',
+    '44593fe29d36bb6c45eb16561cbba079d121a1f0505fb80e2ce1b2de47410bcc',
     'El aviso de honorarios vacío ha cambiado',
   );
 

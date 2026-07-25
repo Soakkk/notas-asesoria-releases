@@ -304,6 +304,15 @@ body{background:#eef2f5;color:#18324b;color-scheme:light;}
 .catalog-manager-list{display:flex;flex-direction:column;gap:5px;}.catalog-row{display:grid;grid-template-columns:20px minmax(190px,1fr) minmax(130px,.7fr) 78px auto;gap:8px;align-items:center;background:#fff;border:1px solid #dbe4ea;border-radius:9px;padding:8px;font-size:11px;}.catalog-row[draggable=true]{cursor:grab;}.catalog-row.hidden-row{opacity:.55;}
 .catalog-row-name strong{display:block;color:#17364d;font-size:12px;}.catalog-row-name small{color:#8092a0;}.catalog-row-cat{color:#526d80;}.catalog-row-price{text-align:right;font-weight:700;color:#17364d;}
 .review-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}.review-box{background:#f2f6f8;border:1px solid #d7e1e7;border-radius:9px;padding:10px;}.review-box small{display:block;color:#718595;font-size:9px;text-transform:uppercase;font-weight:750;letter-spacing:.07em;}.review-box strong{display:block;margin-top:3px;font-size:13px;color:#17364d;}.review-list{display:flex;flex-direction:column;gap:6px;}.review-item{padding:9px 11px;border-radius:8px;font-size:12px;line-height:1.4;background:#fff8e7;border:1px solid #ead59a;color:#704f00;}.review-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;background:#fff;border-top:1px solid #dce5eb;}
+/* Referencias correlativas y validez pertenecen al antiguo flujo de factura.
+   Se conservan internamente para abrir configuraciones antiguas, pero no
+   distraen en el trabajo diario de preparar un aviso informativo. */
+#tab-documento .field:has(#doc-num),
+#tab-documento .field:has(#seq-next),
+#tab-documento button[onclick="usarNumeroCorrelativo()"],
+#tab-documento button[onclick="usarNumeroCorrelativo()"] + p,
+#tab-documento .toggle-row:has(#tog-validez),
+#tab-documento .field:has(#doc-validez){display:none;}
 .preview-area{background:#e7edf2;padding:28px;}.preview-area::-webkit-scrollbar-thumb{background:#bdcbd5;border-color:#e7edf2;}
 .zoom-bar{background:rgba(255,255,255,.96);border-color:#c9d5de;box-shadow:0 6px 20px rgba(12,42,67,.16);}.zoom-bar button{color:#18324b}.zoom-bar button:hover{background:#edf3f7;color:#0b3159}.zoom-bar .zoom-val{color:#607386}.zoom-bar .zoom-sep{background:#d6e0e7;}
 @media(max-width:1120px){.workflow-summary{display:none}.sidebar{width:380px}.tab-btn{padding:8px 8px}.xbtn{padding:8px 9px}}
@@ -314,11 +323,11 @@ body{background:#eef2f5;color:#18324b;color-scheme:light;}
 <div class="topbar">
   <span class="app-title">Honorarios</span>
   <div class="sep"></div>
-  <button class="tab-btn active" onclick="switchTab('cliente',this)">1 · Cliente</button>
-  <button class="tab-btn" onclick="switchTab('servicios',this)">2 · Servicios</button>
-  <button class="tab-btn" onclick="switchTab('documento',this)">3 · Aviso</button>
-  <button class="tab-btn" onclick="switchTab('diseno',this)">4 · Diseño</button>
-  <button class="tab-btn" onclick="switchTab('asesoria',this)">5 · Gestoría</button>
+  <button class="tab-btn active" onclick="switchTab('cliente',this)">Cliente</button>
+  <button class="tab-btn" onclick="switchTab('servicios',this)">Servicios</button>
+  <button class="tab-btn" onclick="switchTab('documento',this)">Aviso</button>
+  <button class="tab-btn" onclick="switchTab('diseno',this)">Diseño</button>
+  <button class="tab-btn" onclick="switchTab('asesoria',this)">Gestoría</button>
   <div class="topbar-right">
     <span class="workflow-summary" id="workflow-summary">Complete cliente y seleccione servicios</span>
     <span id="xmsg"></span>
